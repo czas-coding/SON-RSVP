@@ -654,7 +654,7 @@
                    class="flex-1 px-3.5 py-2 rounded-xl bg-navy-950 border border-navy-700 text-xs text-white placeholder-cream-200/40 focus:outline-none focus:border-gold-400" />
             <button type="button" id="save-webhook-btn"
                     class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-xs transition cursor-pointer">
-              Activate Globally
+              Connect & Sync
             </button>
             <button type="button" id="test-webhook-btn"
                     class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition cursor-pointer">
@@ -698,14 +698,10 @@
   </div>
 
   <!-- =========================================================
-       JAVASCRIPT LOGIC: SNOWFALL, REAL-TIME PUBLIC ROSTER,
+       JAVASCRIPT LOGIC: SNOWFALL, GOOGLE APPS SCRIPT LIVE BACKEND,
        PRIVATE GOOGLE SHEETS SYNC & SPLIT GEMINI HELPER
        ========================================================= -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
+  <script>
     (async function () {
       'use strict';
 
@@ -780,127 +776,126 @@
       });
 
       /* ---------------------------------------------------------
-         2. REAL-TIME PUBLIC ROSTER & PRIVATE GOOGLE SHEETS SYNC
+         2. UNIFIED GOOGLE APPS SCRIPT BACKEND (WORKS ON GITHUB PAGES
+            ACROSS ALL PHONES & ACCOUNTS WITHOUT EXPOSING THE SHEET)
          --------------------------------------------------------- */
-      // Paste your deployed Google Apps Script /exec URL below if hosting externally so it is built-in permanently:
-      const DEFAULT_APPS_SCRIPT_WEBHOOK = '';
+      // IMPORTANT FOR GITHUB PAGES: Paste your deployed Google Apps Script /exec URL inside the quotes below before pushing to GitHub!
+      const DEPLOYED_APPS_SCRIPT_URL = '';
 
-      // Apps Script bound to your private Google Sheet (ID: 1bvYKIHoanTV5iIvkOdlFjNNIZzXF5exRHHtJnwcXdQY)
-      const APPS_SCRIPT_TEMPLATE = `function doPost(e) {
-  var ss = SpreadsheetApp.openById("1bvYKIHoanTV5iIvkOdlFjNNIZzXF5exRHHtJnwcXdQY");
-  var sheet = ss.getSheetByName("RSVPs") || ss.getActiveSheet();
-  var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
-  var data = JSON.parse(raw);
+      const APPS_SCRIPT_TEMPLATE = `const SPREADSHEET_ID = "1bvYKIHoanTV5iIvkOdlFjNNIZzXF5exRHHtJnwcXdQY";
+const SHEET_NAME = "RSVPs";
+const HEADERS = ["Timestamp","Full Name","Section","Status","Mobile Number","School Email","Dietary Notes / Allergies","Concerns / Questions"];
+
+function getOrCreateRsvpSheet() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  let sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
   if (sheet.getLastRow() === 0) {
-    sheet.appendRow([
-      "Timestamp",
-      "Full Name",
-      "Section",
-      "Status",
-      "Mobile Number",
-      "School Email",
-      "Dietary Notes / Allergies",
-      "Concerns / Questions"
-    ]);
+    sheet.appendRow(HEADERS);
+    sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold").setBackground("#0B192C").setFontColor("#FFFFFF");
+    sheet.setFrozenRows(1);
   }
-  sheet.appendRow([
-    data.timestamp || new Date().toLocaleString(),
-    data.name || "",
-    data.section || "",
-    data.attendance || "",
-    data.mobile || "",
-    data.email || "",
-    data.dietary || "",
-    data.concerns || ""
-  ]);
-  return ContentService.createTextOutput(JSON.stringify({ result: "success" }))
-    .setMimeType(ContentService.MimeType.JSON);
+  return sheet;
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(15000);
+    const sheet = getOrCreateRsvpSheet();
+    const data = (e && e.postData && e.postData.contents) ? JSON.parse(e.postData.contents) : (e ? e.parameter : {});
+    const rawMobile = String(data.mobile || "").trim();
+    const mobile = rawMobile.startsWith("0") ? "'" + rawMobile : rawMobile;
+    sheet.appendRow([
+      data.timestamp || Utilities.formatDate(new Date(), "Asia/Manila", "MMM d, yyyy, h:mm a"),
+      String(data.name || "").trim(),
+      String(data.section || "").trim().toUpperCase(),
+      String(data.attendance || data.status || "").trim(),
+      mobile,
+      String(data.email || "").trim(),
+      String(data.dietary || "None").trim(),
+      String(data.concerns || "None").trim()
+    ]);
+    SpreadsheetApp.flush();
+    return ContentService.createTextOutput(JSON.stringify({ status: "success" })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.toString() })).setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doGet(e) {
+  const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : "";
+  if (action === "publicRoster") {
+    const sheet = getOrCreateRsvpSheet();
+    const lastRow = sheet.getLastRow();
+    const participants = [];
+    if (lastRow > 1) {
+      const values = sheet.getRange(2, 1, lastRow - 1, 3).getValues();
+      for (let i = values.length - 1; i >= 0; i--) {
+        const rowName = String(values[i][1] || "").trim();
+        if (rowName) {
+          participants.push({
+            timestamp: String(values[i][0] || ""),
+            name: rowName,
+            section: String(values[i][2] || "").trim()
+          });
+        }
+      }
+    }
+    return ContentService.createTextOutput(JSON.stringify({ status: "success", participants: participants })).setMimeType(ContentService.MimeType.JSON);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ status: "online" })).setMimeType(ContentService.MimeType.JSON);
 }`;
 
+      const LOCAL_CACHE_KEY = 'mapua_son_rsvp_cache_v1';
       let liveParticipants = [];
-      let activeWebhookUrl = DEFAULT_APPS_SCRIPT_WEBHOOK;
-      let db = null;
-      let auth = null;
-      let currentUser = null;
-      let rosterReady = false;
-      const appId = typeof __app_id !== 'undefined' ? __app_id : 'mapua-son-xmas-2026';
-
-      // Default Firebase project fallback so external hosting (GitHub Pages / mobile browsers)
-      // persists all RSVPs across every phone and never resets to 0
-      const FALLBACK_FIREBASE_CONFIG = {
-        apiKey: GEMINI_API_KEY,
-        authDomain: "mapua-son-rsvp.firebaseapp.com",
-        projectId: "mapua-son-rsvp",
-        storageBucket: "mapua-son-rsvp.appspot.com",
-        messagingSenderId: "102938475610",
-        appId: "1:102938475610:web:mapuasonxmas2026"
-      };
+      let activeWebhookUrl = DEPLOYED_APPS_SCRIPT_URL;
+      let pollTimer = null;
 
       function getWebhookUrl() {
         return (activeWebhookUrl || '').trim();
       }
 
-      // Initialize Firebase Firestore for live multi-phone public roster updates & global webhook config
-      async function initRealtimeRoster() {
-        updateUI();
+      // Fetch the live public roster (ONLY Name, Section, Timestamp) directly from your Google Apps Script backend
+      async function fetchPublicRosterFromBackend() {
+        const url = getWebhookUrl();
+        if (!url || !url.startsWith('https://script.google.com/')) {
+          try {
+            const cached = JSON.parse(localStorage.getItem(LOCAL_CACHE_KEY) || '[]');
+            if (Array.isArray(cached) && cached.length > 0 && liveParticipants.length === 0) {
+              liveParticipants = cached;
+            }
+          } catch (_) {}
+          updateUI();
+          return;
+        }
 
         try {
-          const firebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
-            ? JSON.parse(__firebase_config)
-            : FALLBACK_FIREBASE_CONFIG;
-
-          const app = initializeApp(firebaseConfig);
-          auth = getAuth(app);
-          db = getFirestore(app);
-
-          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            const cred = await signInWithCustomToken(auth, __initial_auth_token);
-            currentUser = cred.user;
-          } else {
-            const cred = await signInAnonymously(auth);
-            currentUser = cred.user;
-          }
-
-          if (currentUser) {
-            // 1. Real-time public collection storing ONLY Name, Section & Timestamp for everyone to see
-            const publicRosterRef = collection(db, 'artifacts', appId, 'public', 'data', 'public_participants');
-            onSnapshot(
-              publicRosterRef,
-              (snapshot) => {
-                const remoteList = [];
-                snapshot.forEach((docSnap) => {
-                  remoteList.push({ id: docSnap.id, ...docSnap.data() });
-                });
-                remoteList.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-                liveParticipants = remoteList;
-                rosterReady = true;
-                updateUI();
-              },
-              (err) => {
-                console.error('Realtime roster listener error:', err);
-              }
-            );
-
-            // 2. Shared webhook config so once an officer activates the Apps Script URL, ALL phones sync to the private Sheet
-            const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'sheets_bridge', 'config');
-            onSnapshot(
-              configDocRef,
-              (docSnap) => {
-                if (docSnap.exists() && docSnap.data().webhookUrl) {
-                  activeWebhookUrl = docSnap.data().webhookUrl;
-                } else {
-                  activeWebhookUrl = DEFAULT_APPS_SCRIPT_WEBHOOK;
-                }
-                updateUI();
-              },
-              (err) => {
-                console.error('Webhook config listener error:', err);
-              }
-            );
+          const separator = url.includes('?') ? '&' : '?';
+          const res = await fetch(`${url}${separator}action=publicRoster&t=${Date.now()}`, {
+            method: 'GET',
+            redirect: 'follow'
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const payload = await res.json();
+          if (payload && Array.isArray(payload.participants)) {
+            liveParticipants = payload.participants;
+            try {
+              localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(liveParticipants));
+            } catch (_) {}
+            updateUI();
           }
         } catch (err) {
-          console.error('Realtime initialization error:', err);
+          console.error('Failed to load live roster from Apps Script:', err);
         }
+      }
+
+      function startLivePolling() {
+        if (pollTimer) clearInterval(pollTimer);
+        fetchPublicRosterFromBackend();
+        // Auto-refresh every 8 seconds so all phones and accounts stay synced in real time
+        pollTimer = setInterval(fetchPublicRosterFromBackend, 8000);
       }
 
       /* ---------------------------------------------------------
@@ -1013,7 +1008,7 @@
       }
 
       /* ---------------------------------------------------------
-         5. FORM SUBMISSION -> PUBLIC ROSTER + PRIVATE GOOGLE SHEET
+         5. FORM SUBMISSION -> PRIVATE GOOGLE SHEET + LIVE PUBLIC LIST
          --------------------------------------------------------- */
       async function sendToPrivateGoogleSheet(fullEntry) {
         const webhookUrl = getWebhookUrl();
@@ -1021,7 +1016,6 @@
           return false;
         }
         try {
-          // Use text/plain so mobile Safari/Chrome send a simple CORS POST without preflight rejection
           await fetch(webhookUrl, {
             method: 'POST',
             mode: 'no-cors',
@@ -1064,10 +1058,9 @@
         submitBtn.disabled = true;
         submitBtn.classList.add('opacity-70');
 
-        const nowMs = Date.now();
-        const formattedTime = new Date(nowMs).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
+        const formattedTime = new Date().toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
 
-        // 1. Full entry sent ONLY to your private Google Sheet
+        // Full entry appended directly to your private Google Sheet
         const fullPrivateEntry = {
           timestamp: formattedTime,
           name,
@@ -1079,45 +1072,19 @@
           concerns
         };
 
-        // 2. Public-safe entry stored in website database (ONLY Name, Section & Timestamp)
-        const publicEntry = {
-          createdAtMs: nowMs,
-          timestamp: formattedTime,
-          name,
-          section
-        };
+        // Optimistically show Name & Section immediately while Google Sheet saves & refreshes
+        liveParticipants = [{ timestamp: formattedTime, name, section }, ...liveParticipants];
+        try {
+          localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(liveParticipants));
+        } catch (_) {}
+        updateUI();
 
-        // Ensure auth is ready before writing so mobile sessions never drop writes
-        if (auth && !currentUser) {
-          try {
-            const cred = await signInAnonymously(auth);
-            currentUser = cred.user;
-          } catch (authErr) {
-            console.error('Auth retry failed:', authErr);
-          }
-        }
-
-        let savedToCloud = false;
-        if (db && currentUser) {
-          try {
-            const publicRosterRef = collection(db, 'artifacts', appId, 'public', 'data', 'public_participants');
-            await addDoc(publicRosterRef, {
-              ...publicEntry,
-              createdAt: serverTimestamp()
-            });
-            savedToCloud = true;
-          } catch (err) {
-            console.error('Firestore public sync error:', err);
-          }
-        }
-
-        if (!savedToCloud) {
-          liveParticipants = [{ id: 'rsvp_' + nowMs, ...publicEntry }, ...liveParticipants];
-          updateUI();
-        }
-
-        // Push full details (including Attendance Status, Mobile, Email, Dietary Notes, Concerns) to private Google Sheet
         const synced = await sendToPrivateGoogleSheet(fullPrivateEntry);
+
+        // Pull authoritative public roster from Google Sheets right after write completes
+        if (synced) {
+          setTimeout(fetchPublicRosterFromBackend, 1500);
+        }
 
         submitBtn.disabled = false;
         submitBtn.classList.remove('opacity-70');
@@ -1144,6 +1111,7 @@
          6. MODAL, OFFICER SHEETS SETUP & AI DIGEST HELPER
          --------------------------------------------------------- */
       function openModal() {
+        fetchPublicRosterFromBackend();
         updateUI();
         modal.classList.remove('hidden');
         document.body.style.overflow = 'hidden';
@@ -1173,7 +1141,7 @@
         gsheetsSetupPanel.classList.toggle('hidden');
       });
 
-      // Save Webhook URL globally in Firestore so ALL users' submissions flow to your private Google Sheet
+      // Test & Connect Webhook URL for this session (remember to paste into DEPLOYED_APPS_SCRIPT_URL in index.html for GitHub!)
       saveWebhookBtn.addEventListener('click', async () => {
         const url = gsheetsWebhookInput.value.trim();
         if (!url || !url.startsWith('https://script.google.com/')) {
@@ -1184,26 +1152,12 @@
         }
 
         activeWebhookUrl = url;
-        if (auth && !currentUser) {
-          try {
-            const cred = await signInAnonymously(auth);
-            currentUser = cred.user;
-          } catch (e) {}
-        }
+        await fetchPublicRosterFromBackend();
+        startLivePolling();
 
-        if (db && currentUser) {
-          try {
-            const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'sheets_bridge', 'config');
-            await setDoc(configDocRef, { webhookUrl: url, updatedAt: serverTimestamp() }, { merge: true });
-            webhookFeedbackMsg.textContent = 'Activated globally! Every RSVP submitted from any phone will now append directly to your private Google Sheet.';
-            webhookFeedbackMsg.classList.remove('hidden', 'text-rose-400');
-            webhookFeedbackMsg.classList.add('text-emerald-400');
-          } catch (err) {
-            webhookFeedbackMsg.textContent = 'Activated for this session (could not save globally).';
-            webhookFeedbackMsg.classList.remove('hidden', 'text-rose-400');
-            webhookFeedbackMsg.classList.add('text-emerald-400');
-          }
-        }
+        webhookFeedbackMsg.textContent = 'Connected! To make this permanent for all phones on GitHub Pages, paste this /exec URL into const DEPLOYED_APPS_SCRIPT_URL = "..." inside index.html and commit to GitHub.';
+        webhookFeedbackMsg.classList.remove('hidden', 'text-rose-400');
+        webhookFeedbackMsg.classList.add('text-emerald-400');
         updateUI();
       });
 
@@ -1211,7 +1165,7 @@
       testWebhookBtn.addEventListener('click', async () => {
         const url = gsheetsWebhookInput.value.trim() || getWebhookUrl();
         if (!url || !url.startsWith('https://script.google.com/')) {
-          webhookFeedbackMsg.textContent = 'Paste and activate your Google Apps Script /exec URL first before testing.';
+          webhookFeedbackMsg.textContent = 'Paste your Google Apps Script /exec URL first before testing.';
           webhookFeedbackMsg.classList.remove('hidden', 'text-emerald-400');
           webhookFeedbackMsg.classList.add('text-rose-400');
           return;
@@ -1227,8 +1181,9 @@
           dietary: 'None',
           concerns: 'Connection test'
         });
+        if (ok) setTimeout(fetchPublicRosterFromBackend, 1500);
         webhookFeedbackMsg.textContent = ok
-          ? 'Test row sent! Check your private Google Sheet "RSVPs" tab to confirm it appeared.'
+          ? 'Test row sent! Check your private Google Sheet "RSVPs" tab and public list.'
           : 'Could not reach the Apps Script URL. Verify deployment is set to "Execute as: Me" and "Who has access: Anyone".';
         webhookFeedbackMsg.classList.remove('hidden', ok ? 'text-rose-400' : 'text-emerald-400');
         webhookFeedbackMsg.classList.add(ok ? 'text-emerald-400' : 'text-rose-400');
@@ -1242,7 +1197,7 @@
         tempArea.select();
         try {
           document.execCommand('copy');
-          webhookFeedbackMsg.textContent = 'Apps Script code copied! Open your private Google Sheet > Extensions > Apps Script, paste it, Deploy > New deployment > Web App (Who has access: Anyone), and paste the /exec URL here.';
+          webhookFeedbackMsg.textContent = 'Apps Script code copied! Paste it into your Google Sheet > Extensions > Apps Script, Deploy > New deployment > Web App (Who has access: Anyone), and paste the /exec URL into DEPLOYED_APPS_SCRIPT_URL in index.html.';
           webhookFeedbackMsg.classList.remove('hidden', 'text-rose-400');
           webhookFeedbackMsg.classList.add('text-emerald-400');
         } catch (err) {
@@ -1281,8 +1236,8 @@
         }
       });
 
-      // Initialize real-time public roster & UI on load
-      await initRealtimeRoster();
+      // Start live cross-device polling immediately on page load
+      startLivePolling();
     })();
   </script>
 </body>
