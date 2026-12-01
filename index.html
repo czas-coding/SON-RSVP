@@ -480,7 +480,7 @@
           <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
             <p class="text-xs text-navy-600">
               <i class="fa-solid fa-lock text-navy-800 mr-1"></i>
-              Only your Name, Section & Attendance status appear on the public participant list. Contact & dietary details remain private.
+              Only your <strong>Name</strong> and <strong>Section</strong> appear on the public participant list. Status, contact & dietary details remain private.
             </p>
             <button type="submit" id="submit-btn"
                     class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-base shadow-lg hover:shadow-xl transition-all active:scale-95 cursor-pointer">
@@ -575,48 +575,43 @@
       </div>
 
       <!-- Summary Counters Bar -->
-      <div class="bg-cream-100 px-5 sm:px-8 py-4 border-b border-cream-300 grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
-        <div class="bg-white rounded-xl p-3 border border-cream-300">
-          <div class="text-xs text-navy-600 font-medium">Total Responses</div>
-          <div id="stat-total" class="text-xl font-bold text-navy-900">0</div>
+      <div class="bg-cream-100 px-5 sm:px-8 py-4 border-b border-cream-300 grid grid-cols-1 sm:grid-cols-2 gap-3 shrink-0">
+        <div class="bg-white rounded-xl p-3.5 border border-cream-300 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-navy-600 font-medium">Total Public Respondents</div>
+            <div id="stat-total" class="text-2xl font-bold text-navy-900">0</div>
+          </div>
+          <span class="w-10 h-10 rounded-xl bg-navy-900 text-cream-100 flex items-center justify-center">
+            <i class="fa-solid fa-users"></i>
+          </span>
         </div>
-        <div class="bg-white rounded-xl p-3 border border-emerald-200">
-          <div class="text-xs text-emerald-700 font-medium">Sure going!</div>
-          <div id="stat-going" class="text-xl font-bold text-emerald-700">0</div>
-        </div>
-        <div class="bg-white rounded-xl p-3 border border-amber-200">
-          <div class="text-xs text-amber-700 font-medium">Unsure, trying</div>
-          <div id="stat-unsure" class="text-xl font-bold text-amber-700">0</div>
-        </div>
-        <div class="bg-white rounded-xl p-3 border border-rose-200">
-          <div class="text-xs text-rose-700 font-medium">Can't make it</div>
-          <div id="stat-cant" class="text-xl font-bold text-rose-700">0</div>
+        <div class="bg-white rounded-xl p-3.5 border border-cream-300 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-navy-600 font-medium">Sections Represented</div>
+            <div id="stat-sections" class="text-2xl font-bold text-navy-900">0</div>
+          </div>
+          <span class="w-10 h-10 rounded-xl bg-cream-200 text-navy-900 flex items-center justify-center">
+            <i class="fa-solid fa-layer-group"></i>
+          </span>
         </div>
       </div>
 
-      <!-- Toolbar: Search, Filter & Officer-Only Google Sheets Integration -->
+      <!-- Toolbar: Search & Officer-Only Google Sheets Integration -->
       <div class="px-5 sm:px-8 py-3.5 bg-white border-b border-cream-300 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shrink-0">
-        <!-- Search & Status Filter -->
+        <!-- Search by Name or Section -->
         <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
-          <div class="relative flex-1 max-w-xs">
+          <div class="relative flex-1 max-w-md">
             <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-navy-600/60 text-xs"></i>
             <input type="text" id="search-participants" placeholder="Search name or section (e.g., 2-CON35)..."
                    class="w-full pl-8 pr-3 py-2 rounded-xl bg-cream-50 border border-cream-300 text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-800" />
           </div>
-          <select id="filter-status"
-                  class="px-3 py-2 rounded-xl bg-cream-50 border border-cream-300 text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-800">
-            <option value="ALL">All Statuses</option>
-            <option value="Sure going!">Sure going!</option>
-            <option value="Unsure, but will try to make it">Unsure, but will try to make it</option>
-            <option value="Can't make it">Can't make it</option>
-          </select>
         </div>
 
         <!-- Privacy Notice & Officer Setup Toggle (Does NOT expose private sheet URL) -->
         <div class="flex flex-wrap items-center gap-2">
           <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cream-100 border border-cream-300 text-[11px] text-navy-700">
             <i class="fa-solid fa-eye-slash text-navy-800"></i>
-            <span>Contact & dietary notes hidden for privacy</span>
+            <span>Public view shows Name & Section only</span>
           </span>
 
           <button type="button" id="toggle-gsheets-setup"
@@ -638,7 +633,7 @@
                 <span>Private Google Sheets Continuous Sync (Officers Only)</span>
               </h3>
               <p class="text-xs text-cream-200/80">
-                Connect your deployed Google Apps Script Web App URL so every submission continuously appends to your private committee spreadsheet without exposing the sheet link to the public.
+                All full respondent records (Name, Section, Attendance Status, Mobile, School Email, Dietary Notes & Concerns) append directly to your private committee spreadsheet without exposing the sheet link to the public.
               </p>
             </div>
             <div class="flex flex-wrap gap-2">
@@ -648,7 +643,7 @@
               </button>
               <button type="button" id="ai-summary-btn"
                       class="px-3 py-1.5 rounded-lg bg-emerald-600/80 hover:bg-emerald-600 text-xs font-medium text-white transition cursor-pointer">
-                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> AI Dietary & Concern Digest
+                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> AI Section Breakdown
               </button>
             </div>
           </div>
@@ -659,7 +654,7 @@
                    class="flex-1 px-3.5 py-2 rounded-xl bg-navy-950 border border-navy-700 text-xs text-white placeholder-cream-200/40 focus:outline-none focus:border-gold-400" />
             <button type="button" id="save-webhook-btn"
                     class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-xs transition cursor-pointer">
-              Save Webhook
+              Activate Globally
             </button>
           </div>
           <p id="webhook-feedback-msg" class="text-xs text-emerald-400 hidden"></p>
@@ -667,7 +662,7 @@
         </div>
       </div>
 
-      <!-- Scrollable Public Table Container (Only Public Fields: #, Name, Section, Status, Time) -->
+      <!-- Scrollable Public Table Container (Only Public Fields: #, Name, Section, Registered) -->
       <div class="flex-1 overflow-auto p-5 sm:p-8">
         <div id="empty-roster-state" class="text-center py-14 px-4">
           <div class="w-14 h-14 rounded-2xl bg-cream-200 text-navy-800 flex items-center justify-center text-2xl mx-auto mb-3">
@@ -675,7 +670,7 @@
           </div>
           <h3 class="font-serif text-lg font-bold text-navy-900">No RSVPs yet</h3>
           <p class="text-sm text-navy-600 mt-1 max-w-sm mx-auto">
-            Once students submit their RSVP form, their Name, Section, and Attendance Status will update here live.
+            Once students submit their RSVP form, their Name and Section will appear here live for everyone to see.
           </p>
         </div>
 
@@ -686,7 +681,6 @@
                 <th class="py-3.5 px-4 font-semibold">#</th>
                 <th class="py-3.5 px-4 font-semibold">Name</th>
                 <th class="py-3.5 px-4 font-semibold">Section</th>
-                <th class="py-3.5 px-4 font-semibold">Attendance Status</th>
                 <th class="py-3.5 px-4 font-semibold text-right">Registered</th>
               </tr>
             </thead>
@@ -706,7 +700,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, collection, doc, setDoc, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     (async function () {
       'use strict';
@@ -784,12 +778,12 @@
       /* ---------------------------------------------------------
          2. REAL-TIME PUBLIC ROSTER & PRIVATE GOOGLE SHEETS SYNC
          --------------------------------------------------------- */
-      const STORAGE_KEY = 'mapua_son_xmas_party_2026_rsvps';
-      const WEBHOOK_KEY = 'mapua_son_xmas_party_2026_webhook';
-      // Optional pre-configured Apps Script Web App URL (paste your deployed /exec URL here for zero-setup sync across all visitors)
+      // Optional hardcoded Web App URL after deploying Apps Script once:
       const DEFAULT_APPS_SCRIPT_WEBHOOK = '';
 
-      // Apps Script template bound to the private Google Sheet (Spreadsheet ID kept server-side in Apps Script)
+      // Apps Script bound to your private Google Sheet (ID: 1bvYKIHoanTV5iIvkOdlFjNNIZzXF5exRHHtJnwcXdQY)
+      // Google browsers cannot write directly to a private Sheet without an Apps Script Web App bridge;
+      // once deployed once by an officer, every visitor's RSVP appends to the sheet automatically!
       const APPS_SCRIPT_TEMPLATE = `function doPost(e) {
   var ss = SpreadsheetApp.openById("1bvYKIHoanTV5iIvkOdlFjNNIZzXF5exRHHtJnwcXdQY");
   var sheet = ss.getSheetByName("RSVPs") || ss.getActiveSheet();
@@ -821,35 +815,18 @@
 }`;
 
       let liveParticipants = [];
+      let activeWebhookUrl = DEFAULT_APPS_SCRIPT_WEBHOOK;
       let db = null;
       let auth = null;
       let currentUser = null;
       const appId = typeof __app_id !== 'undefined' ? __app_id : 'mapua-son-xmas-2026';
 
-      function loadLocalParticipants() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          return raw ? JSON.parse(raw) : [];
-        } catch (err) {
-          return [];
-        }
-      }
-
-      function saveLocalParticipants(list) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-        } catch (err) {
-          console.error('Local cache error:', err);
-        }
-      }
-
       function getWebhookUrl() {
-        return localStorage.getItem(WEBHOOK_KEY) || DEFAULT_APPS_SCRIPT_WEBHOOK || '';
+        return activeWebhookUrl || '';
       }
 
-      // Initialize Firebase Firestore for live multi-user public roster updates
+      // Initialize Firebase Firestore for live multi-user public roster updates & global webhook config
       async function initRealtimeRoster() {
-        liveParticipants = loadLocalParticipants();
         updateUI();
 
         try {
@@ -868,7 +845,7 @@
             }
 
             if (currentUser) {
-              // Public collection stores ONLY public display fields (no phone/email/private sheet link)
+              // 1. Real-time public collection storing ONLY Name, Section & Timestamp for everyone to see
               const publicRosterRef = collection(db, 'artifacts', appId, 'public', 'data', 'public_participants');
               onSnapshot(
                 publicRosterRef,
@@ -879,17 +856,33 @@
                   });
                   remoteList.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
                   liveParticipants = remoteList;
-                  saveLocalParticipants(remoteList);
                   updateUI();
                 },
                 (err) => {
-                  console.warn('Realtime listener fallback to local cache:', err);
+                  console.error('Realtime roster listener error:', err);
+                }
+              );
+
+              // 2. Shared webhook config so once an officer activates the Apps Script URL, ALL visitors sync to the private Sheet
+              const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'sheets_bridge', 'config');
+              onSnapshot(
+                configDocRef,
+                (docSnap) => {
+                  if (docSnap.exists() && docSnap.data().webhookUrl) {
+                    activeWebhookUrl = docSnap.data().webhookUrl;
+                  } else {
+                    activeWebhookUrl = DEFAULT_APPS_SCRIPT_WEBHOOK;
+                  }
+                  updateUI();
+                },
+                (err) => {
+                  console.error('Webhook config listener error:', err);
                 }
               );
             }
           }
         } catch (err) {
-          console.warn('Running in standalone local mode:', err);
+          console.error('Realtime initialization error:', err);
         }
       }
 
@@ -914,11 +907,8 @@
 
       // Table & Stats
       const statTotal = document.getElementById('stat-total');
-      const statGoing = document.getElementById('stat-going');
-      const statUnsure = document.getElementById('stat-unsure');
-      const statCant = document.getElementById('stat-cant');
+      const statSections = document.getElementById('stat-sections');
       const searchInput = document.getElementById('search-participants');
-      const filterStatus = document.getElementById('filter-status');
       const emptyRosterState = document.getElementById('empty-roster-state');
       const rosterTableWrapper = document.getElementById('roster-table-wrapper');
       const participantsTbody = document.getElementById('participants-tbody');
@@ -935,7 +925,7 @@
       const gsheetsStatusDot = document.getElementById('gsheets-status-dot');
 
       /* ---------------------------------------------------------
-         4. RENDER PUBLIC PARTICIPANTS & STATS
+         4. RENDER PUBLIC PARTICIPANTS (NAME & SECTION ONLY)
          --------------------------------------------------------- */
       function escapeHtml(str) {
         return String(str || '')
@@ -946,53 +936,37 @@
           .replace(/'/g, '&#039;');
       }
 
-      function getStatusBadgeHtml(status) {
-        if (status === 'Sure going!') {
-          return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 whitespace-nowrap">
-            <i class="fa-solid fa-circle-check"></i> Sure going!
-          </span>`;
-        }
-        if (status === 'Unsure, but will try to make it') {
-          return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 whitespace-nowrap">
-            <i class="fa-solid fa-clock"></i> Unsure, trying
-          </span>`;
-        }
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 whitespace-nowrap">
-          <i class="fa-solid fa-circle-xmark"></i> Can't make it
-        </span>`;
-      }
-
       function updateUI() {
         const list = liveParticipants;
         countBadge.textContent = list.length;
 
-        // Stats
+        // Public Stats: Total Respondents & Distinct Sections
         statTotal.textContent = list.length;
-        statGoing.textContent = list.filter(p => p.attendance === 'Sure going!').length;
-        statUnsure.textContent = list.filter(p => p.attendance === 'Unsure, but will try to make it').length;
-        statCant.textContent = list.filter(p => p.attendance === "Can't make it").length;
+        const uniqueSections = new Set(
+          list.map(p => (p.section || '').trim().toUpperCase()).filter(Boolean)
+        );
+        statSections.textContent = uniqueSections.size;
 
         // Webhook status indicator
         const savedUrl = getWebhookUrl();
         if (savedUrl) {
           gsheetsStatusDot.classList.remove('bg-gray-400');
           gsheetsStatusDot.classList.add('bg-emerald-500');
-          gsheetsWebhookInput.value = savedUrl;
+          if (document.activeElement !== gsheetsWebhookInput) {
+            gsheetsWebhookInput.value = savedUrl;
+          }
         } else {
           gsheetsStatusDot.classList.remove('bg-emerald-500');
           gsheetsStatusDot.classList.add('bg-gray-400');
         }
 
-        // Filter & Search
+        // Filter & Search by Name or Section
         const query = (searchInput.value || '').trim().toLowerCase();
-        const statusFilter = filterStatus.value;
-
         const filtered = list.filter(item => {
-          const matchesQuery =
+          return (
             (item.name || '').toLowerCase().includes(query) ||
-            (item.section || '').toLowerCase().includes(query);
-          const matchesStatus = statusFilter === 'ALL' || item.attendance === statusFilter;
-          return matchesQuery && matchesStatus;
+            (item.section || '').toLowerCase().includes(query)
+          );
         });
 
         if (filtered.length === 0) {
@@ -1005,7 +979,7 @@
         emptyRosterState.classList.add('hidden');
         rosterTableWrapper.classList.remove('hidden');
 
-        // Public table renders ONLY public fields (Name, Section, Attendance Status, Timestamp)
+        // Public table renders ONLY Name and Section (plus row # and timestamp)
         participantsTbody.innerHTML = filtered.map((item, idx) => `
           <tr class="hover:bg-cream-50/90 transition-colors">
             <td class="py-3 px-4 font-mono text-xs text-navy-600">${idx + 1}</td>
@@ -1015,7 +989,6 @@
                 ${escapeHtml(item.section)}
               </span>
             </td>
-            <td class="py-3 px-4">${getStatusBadgeHtml(item.attendance)}</td>
             <td class="py-3 px-4 text-right text-xs text-navy-600 whitespace-nowrap">${escapeHtml(item.timestamp)}</td>
           </tr>
         `).join('');
@@ -1046,7 +1019,7 @@
         formErrorBox.classList.add('hidden');
 
         const name = document.getElementById('rsvp-name').value.trim();
-        const section = document.getElementById('rsvp-section-input').value.trim();
+        const section = document.getElementById('rsvp-section-input').value.trim().toUpperCase();
         const mobile = document.getElementById('rsvp-mobile').value.trim();
         const email = document.getElementById('rsvp-email').value.trim();
         const dietary = document.getElementById('rsvp-dietary').value.trim();
@@ -1069,7 +1042,7 @@
         const nowMs = Date.now();
         const formattedTime = new Date(nowMs).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
 
-        // Full entry sent ONLY to the private Google Sheet webhook
+        // 1. Full entry sent ONLY to your private Google Sheet
         const fullPrivateEntry = {
           timestamp: formattedTime,
           name,
@@ -1081,22 +1054,15 @@
           concerns
         };
 
-        // Public-safe entry stored in the live public participant roster (no phone/email/private sheet link)
+        // 2. Public-safe entry stored in Firestore (ONLY Name, Section & Timestamp — NO status/phone/email)
         const publicEntry = {
-          id: 'rsvp_' + nowMs + '_' + Math.random().toString(36).slice(2, 7),
           createdAtMs: nowMs,
           timestamp: formattedTime,
           name,
-          section,
-          attendance: selectedRadio.value
+          section
         };
 
-        // Update local cache immediately for instant feedback
-        liveParticipants = [publicEntry, ...liveParticipants];
-        saveLocalParticipants(liveParticipants);
-        updateUI();
-
-        // Push public-safe entry to Firestore so all visitors see the new name immediately
+        // Push public-safe entry to Firestore so ALL visitors see the new Name & Section immediately in real time
         if (db && currentUser) {
           try {
             const publicRosterRef = collection(db, 'artifacts', appId, 'public', 'data', 'public_participants');
@@ -1105,17 +1071,21 @@
               createdAt: serverTimestamp()
             });
           } catch (err) {
-            console.warn('Firestore public sync skipped:', err);
+            console.error('Firestore public sync error:', err);
           }
+        } else {
+          // Fallback in-memory update if offline
+          liveParticipants = [{ id: 'rsvp_' + nowMs, ...publicEntry }, ...liveParticipants];
+          updateUI();
         }
 
-        // Push full details to the private Google Sheet
+        // Push full details (including Attendance Status, Mobile, Email, Dietary Notes, Concerns) to private Google Sheet
         const synced = await sendToPrivateGoogleSheet(fullPrivateEntry);
 
         // Show Confirmation Screen
         rsvpForm.classList.add('hidden');
         successPanel.classList.remove('hidden');
-        successSummaryText.textContent = `Hi ${name} (${section})! Your status "${selectedRadio.value}" is now live on the Mapúa School of Nursing participant roster.`;
+        successSummaryText.textContent = `Hi ${name} (${section})! Your name and section are now live on the Mapúa School of Nursing public participant list.`;
 
         if (synced) {
           sheetsSyncBadge.classList.remove('hidden');
@@ -1155,28 +1125,37 @@
         }
       });
 
-      // Search & Filter listeners
+      // Search listener
       searchInput.addEventListener('input', updateUI);
-      filterStatus.addEventListener('change', updateUI);
 
       // Toggle Officer Google Sheets Setup Panel
       toggleGsheetsSetup.addEventListener('click', () => {
         gsheetsSetupPanel.classList.toggle('hidden');
       });
 
-      // Save Webhook URL
-      saveWebhookBtn.addEventListener('click', () => {
+      // Save Webhook URL globally in Firestore so ALL users' submissions flow to your private Google Sheet
+      saveWebhookBtn.addEventListener('click', async () => {
         const url = gsheetsWebhookInput.value.trim();
-        if (url) {
-          localStorage.setItem(WEBHOOK_KEY, url);
-          webhookFeedbackMsg.textContent = 'Google Apps Script Web App URL saved! Every new RSVP will append directly to your private Google Sheet.';
-          webhookFeedbackMsg.classList.remove('hidden', 'text-rose-400');
-          webhookFeedbackMsg.classList.add('text-emerald-400');
-        } else {
-          localStorage.removeItem(WEBHOOK_KEY);
-          webhookFeedbackMsg.textContent = 'Google Apps Script Web App URL cleared.';
+        if (!url) {
+          webhookFeedbackMsg.textContent = 'Please paste your deployed Google Apps Script /exec URL first.';
           webhookFeedbackMsg.classList.remove('hidden', 'text-emerald-400');
           webhookFeedbackMsg.classList.add('text-rose-400');
+          return;
+        }
+
+        activeWebhookUrl = url;
+        if (db && currentUser) {
+          try {
+            const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'sheets_bridge', 'config');
+            await setDoc(configDocRef, { webhookUrl: url, updatedAt: serverTimestamp() }, { merge: true });
+            webhookFeedbackMsg.textContent = 'Google Sheets bridge activated globally! Every new RSVP from any device will now append directly to your private Google Sheet.';
+            webhookFeedbackMsg.classList.remove('hidden', 'text-rose-400');
+            webhookFeedbackMsg.classList.add('text-emerald-400');
+          } catch (err) {
+            webhookFeedbackMsg.textContent = 'Saved for current session (could not persist globally).';
+            webhookFeedbackMsg.classList.remove('hidden', 'text-rose-400');
+            webhookFeedbackMsg.classList.add('text-emerald-400');
+          }
         }
         updateUI();
       });
@@ -1189,7 +1168,7 @@
         tempArea.select();
         try {
           document.execCommand('copy');
-          webhookFeedbackMsg.textContent = 'Apps Script code copied! Open your private Google Sheet > Extensions > Apps Script, paste it, and deploy as Web App (Anyone).';
+          webhookFeedbackMsg.textContent = 'Apps Script code copied! Open your private Google Sheet > Extensions > Apps Script, paste it, Deploy > New deployment > Web App (Who has access: Anyone), and paste the /exec URL here.';
           webhookFeedbackMsg.classList.remove('hidden', 'text-rose-400');
           webhookFeedbackMsg.classList.add('text-emerald-400');
         } catch (err) {
@@ -1198,23 +1177,23 @@
         document.body.removeChild(tempArea);
       });
 
-      // Optional Officer AI Headcount & Section Breakdown using split GEMINI_API_KEY
+      // Optional Officer AI Section Breakdown using split GEMINI_API_KEY
       aiSummaryBtn.addEventListener('click', async () => {
         aiDigestBox.classList.remove('hidden');
-        aiDigestBox.textContent = 'Generating section headcount & planning summary...';
+        aiDigestBox.textContent = 'Generating section headcount breakdown...';
 
-        const summaryPayload = liveParticipants.map(p => `${p.section}: ${p.attendance}`).join('\n') || 'No participants yet.';
+        const summaryPayload = liveParticipants.map(p => `${p.section}: ${p.name}`).join('\n') || 'No participants yet.';
 
         try {
           const response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
             {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 contents: [{
                   parts: [{
-                    text: `Summarize this Mapúa School of Nursing Christmas Party RSVP headcount by section and status in 4 short bullet points for student council officers:\n${summaryPayload}`
+                    text: `Summarize this Mapúa School of Nursing Christmas Party RSVP count grouped by section in 4 short bullet points for student council officers:\n${summaryPayload}`
                   }]
                 }]
               })
@@ -1222,9 +1201,9 @@
           );
           const data = await response.json();
           const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          aiDigestBox.textContent = text || 'Headcount summary unavailable right now. Check your live counts above.';
+          aiDigestBox.textContent = text || 'Section breakdown unavailable right now. Check your live counts above.';
         } catch (err) {
-          aiDigestBox.textContent = `Total Registered: ${liveParticipants.length} | Sure going: ${liveParticipants.filter(p => p.attendance === 'Sure going!').length}`;
+          aiDigestBox.textContent = `Total Registered: ${liveParticipants.length}`;
         }
       });
 
