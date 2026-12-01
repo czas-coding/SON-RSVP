@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Departmental Christmas Party 2026 — RSVP</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Playfair Display for festive elegance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <!-- Font Awesome for crisp holiday & UI icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#060F1D',
+              900: '#0B192C',
+              800: '#132A4A',
+              700: '#1E3E62',
+              600: '#2A5280',
+            },
+            cream: {
+              50: '#FDFBF7',
+              100: '#FAF6EE',
+              200: '#F3EAD8',
+              300: '#E6D7BC',
+            },
+            gold: {
+              400: '#E5C453',
+              500: '#D4AF37',
+              600: '#B59224',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom subtle snowfall & starlight canvas styling */
+    #snow-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Custom scrollbar for cream & navy theme */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF6EE;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1E3E62;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #0B192C;
+    }
+
+    /* Attendance Radio Card Active State */
+    .status-radio:checked + .status-card {
+      background-color: #0B192C;
+      color: #FFFFFF;
+      border-color: #D4AF37;
+      box-shadow: 0 10px 20px -5px rgba(11, 25, 44, 0.25);
+    }
+    .status-radio:checked + .status-card .status-icon {
+      background-color: rgba(212, 175, 55, 0.2);
+      color: #E5C453;
+    }
+    .status-radio:checked + .status-card .status-sub {
+      color: #F3EAD8;
+    }
+  </style>
+</head>
+<body class="bg-cream-100 text-navy-900 font-sans antialiased selection:bg-navy-800 selection:text-cream-50">
+
+  <!-- =========================================================
+       1. MINIMALIST STICKY HEADER (ONLY "RSVP here" TAB)
+       ========================================================= -->
+  <header class="sticky top-0 z-40 bg-navy-900/95 backdrop-blur-md border-b border-navy-700/60 shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <!-- Brand / Event Name -->
+      <a href="#top" class="flex items-center gap-2.5 group">
+        <span class="w-9 h-9 rounded-full bg-cream-100 text-navy-900 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-tree text-navy-800"></i>
+        </span>
+        <div>
+          <span class="font-serif font-bold text-white tracking-wide text-base sm:text-lg block leading-tight">
+            Departmental Christmas Party
+          </span>
+          <span class="text-[11px] uppercase tracking-widest text-cream-200/80 hidden sm:block">
+            December 18, 2026
+          </span>
+        </div>
+      </a>
+
+      <!-- Single Required Navigation Tab: "RSVP here" -->
+      <nav aria-label="Primary Navigation">
+        <a href="#rsvp-section"
+           class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-cream-100 hover:bg-white text-navy-900 font-semibold text-sm shadow-md hover:shadow-xl transition-all duration-200 border border-gold-500/40 active:scale-95">
+          <span>RSVP here</span>
+          <i class="fa-solid fa-arrow-down text-xs text-navy-700"></i>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       2. FESTIVE NAVY BLUE & CREAM HERO BANNER
+       ========================================================= -->
+  <section id="top" class="relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white py-16 sm:py-24 px-4 sm:px-6 border-b-4 border-gold-500/50">
+    <!-- Snowfall / Starlight Particle Canvas -->
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- Decorative Subtle Glows -->
+    <div class="absolute -top-24 -left-24 w-80 h-80 bg-navy-600/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-gold-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="relative z-10 max-w-4xl mx-auto text-center">
+      <!-- Holiday Pill Badge -->
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-cream-200/25 backdrop-blur-sm text-cream-100 text-xs sm:text-sm font-medium tracking-wide mb-6">
+        <i class="fa-solid fa-snowflake text-gold-400 animate-spin" style="animation-duration: 12s;"></i>
+        <span>YEAR-END CELEBRATION 2026</span>
+        <i class="fa-solid fa-snowflake text-gold-400 animate-spin" style="animation-duration: 12s;"></i>
+      </div>
+
+      <!-- Main Headline -->
+      <h1 class="font-serif text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white leading-tight mb-4">
+        Departmental <span class="text-cream-200 italic">Christmas Party</span>
+      </h1>
+
+      <p class="max-w-2xl mx-auto text-cream-100/90 text-base sm:text-lg font-light leading-relaxed mb-8">
+        Let’s wrap up the year together with festive games, good food, gift exchanges, and warm holiday cheer!
+      </p>
+
+      <!-- Key Highlight Pills inside Banner -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 max-w-3xl mx-auto mb-10 text-left sm:text-center">
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4">
+          <div class="text-gold-400 text-xs font-semibold uppercase tracking-wider mb-1">
+            <i class="fa-regular fa-calendar-check mr-1"></i> Date
+          </div>
+          <div class="font-semibold text-white text-sm sm:text-base">December 18, 2026</div>
+          <div class="text-cream-200/80 text-xs">Friday</div>
+        </div>
+
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4">
+          <div class="text-gold-400 text-xs font-semibold uppercase tracking-wider mb-1">
+            <i class="fa-regular fa-clock mr-1"></i> Time
+          </div>
+          <div class="font-semibold text-white text-sm sm:text-base">2:00 PM – 8:00 PM</div>
+          <div class="text-cream-200/80 text-xs">Afternoon to Evening</div>
+        </div>
+
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4">
+          <div class="text-gold-400 text-xs font-semibold uppercase tracking-wider mb-1">
+            <i class="fa-solid fa-shirt mr-1"></i> Attire Theme
+          </div>
+          <div class="font-semibold text-white text-sm sm:text-base">Navy Blue</div>
+          <div class="text-cream-200/80 text-xs">with White / Cream Accents</div>
+        </div>
+      </div>
+
+      <!-- Primary Banner CTA -->
+      <a href="#rsvp-section"
+         class="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-cream-100 hover:bg-white text-navy-900 font-bold text-base shadow-xl hover:shadow-2xl transition-all duration-200 border-2 border-gold-500/50 hover:-translate-y-0.5">
+        <span>RSVP here</span>
+        <i class="fa-solid fa-paper-plane text-navy-700"></i>
+      </a>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       3. IMPORTANT EVENT DETAILS (CONCISE & SCANNABLE)
+       ========================================================= -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-14">
+
+    <section aria-labelledby="details-heading">
+      <div class="text-center mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-navy-700 bg-cream-200 px-3 py-1 rounded-full">
+          Event Essentials
+        </span>
+        <h2 id="details-heading" class="font-serif text-2xl sm:text-3xl font-bold text-navy-900 mt-3">
+          Important Party Details
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Card 1: Food & Contribution -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-cream-300/80 flex gap-4 items-start hover:shadow-md transition-shadow">
+          <div class="w-12 h-12 rounded-2xl bg-navy-900 text-cream-100 flex items-center justify-center shrink-0 text-lg">
+            <i class="fa-solid fa-utensils"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-navy-900 text-lg mb-1">Food & Contribution</h3>
+            <p class="text-sm text-navy-700 leading-relaxed">
+              Estimated contribution is <span class="font-bold text-navy-900 bg-cream-200 px-2 py-0.5 rounded">₱500 per person</span> (subject to confirmation). Final food/catering details will be announced soon.
+            </p>
+          </div>
+        </div>
+
+        <!-- Card 2: Exchange Gift -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-cream-300/80 flex gap-4 items-start hover:shadow-md transition-shadow">
+          <div class="w-12 h-12 rounded-2xl bg-navy-900 text-cream-100 flex items-center justify-center shrink-0 text-lg">
+            <i class="fa-solid fa-gift"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-navy-900 text-lg mb-1">Exchange Gift (Secret Santa)</h3>
+            <p class="text-sm text-navy-700 leading-relaxed">
+              Organized <strong>per section</strong> with a suggested gift budget of <span class="font-bold text-navy-900 bg-cream-200 px-2 py-0.5 rounded">₱300</span>. Facilitated via draw lots by your respective class presidents.
+            </p>
+          </div>
+        </div>
+
+        <!-- Card 3: Dress Code / Color Palette -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-cream-300/80 flex gap-4 items-start hover:shadow-md transition-shadow">
+          <div class="w-12 h-12 rounded-2xl bg-navy-900 text-cream-100 flex items-center justify-center shrink-0 text-lg">
+            <i class="fa-solid fa-palette"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-navy-900 text-lg mb-1">Dress Code / Color Theme</h3>
+            <p class="text-sm text-navy-700 leading-relaxed mb-3">
+              Wear outfits in <strong class="text-navy-900">Navy Blue (Main Color)</strong> paired with <strong class="text-navy-900">White / Cream Accents</strong> for a coordinated festive look.
+            </p>
+            <div class="flex items-center gap-2 text-xs font-medium text-navy-800">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-navy-900 text-white">
+                <span class="w-2.5 h-2.5 rounded-full bg-navy-600 border border-white/50"></span> Navy Blue
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-navy-900/20 text-navy-900">
+                <span class="w-2.5 h-2.5 rounded-full bg-white border border-gray-300"></span> White
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cream-200 border border-cream-300 text-navy-900">
+                <span class="w-2.5 h-2.5 rounded-full bg-cream-200 border border-amber-300"></span> Cream
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4: Program Flow -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-cream-300/80 flex gap-4 items-start hover:shadow-md transition-shadow">
+          <div class="w-12 h-12 rounded-2xl bg-navy-900 text-cream-100 flex items-center justify-center shrink-0 text-lg">
+            <i class="fa-solid fa-list-ol"></i>
+          </div>
+          <div class="w-full">
+            <h3 class="font-bold text-navy-900 text-lg mb-2">Program Flow</h3>
+            <ol class="space-y-1.5 text-sm text-navy-800">
+              <li class="flex items-center gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-cream-200 text-navy-900 font-bold text-xs flex items-center justify-center">1</span>
+                <span>Games and Activities</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-cream-200 text-navy-900 font-bold text-xs flex items-center justify-center">2</span>
+                <span>Dinner / Food</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-cream-200 text-navy-900 font-bold text-xs flex items-center justify-center">3</span>
+                <span>Exchange Gift</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-cream-200 text-navy-900 font-bold text-xs flex items-center justify-center">4</span>
+                <span>Awarding of Game Winners</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. RSVP FORM SECTION ("RSVP here")
+         ========================================================= -->
+    <section id="rsvp-section" class="scroll-mt-24">
+      <div class="bg-white rounded-3xl shadow-xl border border-cream-300 overflow-hidden">
+        <!-- Form Header Banner -->
+        <div class="bg-navy-900 text-white px-6 sm:px-10 py-8 border-b-4 border-gold-500/60">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <span class="text-gold-400 text-xs font-bold uppercase tracking-widest block mb-1">
+                Confirm Your Attendance
+              </span>
+              <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white">
+                RSVP here
+              </h2>
+            </div>
+            <div class="text-xs sm:text-sm text-cream-200 bg-navy-800/90 px-4 py-2.5 rounded-xl border border-navy-700">
+              <i class="fa-regular fa-calendar mr-1.5 text-gold-400"></i> Fri, Dec 18, 2026 &bull; 2:00 PM – 8:00 PM
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Body -->
+        <form id="rsvp-form" class="p-6 sm:p-10 space-y-6" novalidate>
+          <!-- Row 1: Name & Section -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div>
+              <label for="rsvp-name" class="block text-sm font-semibold text-navy-900 mb-2">
+                Name <span class="text-red-600">*</span>
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-navy-600 pointer-events-none">
+                  <i class="fa-regular fa-user"></i>
+                </span>
+                <input type="text" id="rsvp-name" name="name" required placeholder="e.g., Juan Dela Cruz"
+                       class="w-full pl-10 pr-4 py-3 rounded-xl bg-cream-50 border border-cream-300 text-navy-900 placeholder-navy-600/50 focus:outline-none focus:ring-2 focus:ring-navy-800 focus:border-navy-800 transition" />
+              </div>
+            </div>
+
+            <div>
+              <label for="rsvp-section-input" class="block text-sm font-semibold text-navy-900 mb-2">
+                Section <span class="text-red-600">*</span>
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-navy-600 pointer-events-none">
+                  <i class="fa-solid fa-users-rectangle"></i>
+                </span>
+                <input type="text" id="rsvp-section-input" name="section" required placeholder="e.g., BSIT 3-A / Section 1"
+                       class="w-full pl-10 pr-4 py-3 rounded-xl bg-cream-50 border border-cream-300 text-navy-900 placeholder-navy-600/50 focus:outline-none focus:ring-2 focus:ring-navy-800 focus:border-navy-800 transition" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 2: Attendance Choice -->
+          <div>
+            <span class="block text-sm font-semibold text-navy-900 mb-3">
+              Will you be joining us? <span class="text-red-600">*</span>
+            </span>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <!-- Option 1: Sure going! -->
+              <label class="cursor-pointer block">
+                <input type="radio" name="attendance" value="Sure going!" class="sr-only status-radio" required />
+                <div class="status-card h-full p-4 rounded-2xl bg-cream-50 border-2 border-cream-300 hover:border-navy-700 transition-all flex flex-col justify-between">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="status-icon w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-base">
+                      <i class="fa-solid fa-circle-check"></i>
+                    </span>
+                    <span class="text-xs font-bold uppercase tracking-wider opacity-60">Option 1</span>
+                  </div>
+                  <div>
+                    <div class="font-bold text-base">Sure going!</div>
+                    <div class="status-sub text-xs text-navy-600 mt-0.5">Count me in for the party!</div>
+                  </div>
+                </div>
+              </label>
+
+              <!-- Option 2: Unsure, but will try to make it -->
+              <label class="cursor-pointer block">
+                <input type="radio" name="attendance" value="Unsure, but will try to make it" class="sr-only status-radio" />
+                <div class="status-card h-full p-4 rounded-2xl bg-cream-50 border-2 border-cream-300 hover:border-navy-700 transition-all flex flex-col justify-between">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="status-icon w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-base">
+                      <i class="fa-solid fa-clock"></i>
+                    </span>
+                    <span class="text-xs font-bold uppercase tracking-wider opacity-60">Option 2</span>
+                  </div>
+                  <div>
+                    <div class="font-bold text-base">Unsure, but will try to make it</div>
+                    <div class="status-sub text-xs text-navy-600 mt-0.5">Checking my schedule</div>
+                  </div>
+                </div>
+              </label>
+
+              <!-- Option 3: Can't make it -->
+              <label class="cursor-pointer block">
+                <input type="radio" name="attendance" value="Can't make it" class="sr-only status-radio" />
+                <div class="status-card h-full p-4 rounded-2xl bg-cream-50 border-2 border-cream-300 hover:border-navy-700 transition-all flex flex-col justify-between">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="status-icon w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-base">
+                      <i class="fa-solid fa-circle-xmark"></i>
+                    </span>
+                    <span class="text-xs font-bold uppercase tracking-wider opacity-60">Option 3</span>
+                  </div>
+                  <div>
+                    <div class="font-bold text-base">Can't make it</div>
+                    <div class="status-sub text-xs text-navy-600 mt-0.5">Won't be able to attend</div>
+                  </div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Row 3: Mobile Number & Email -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div>
+              <label for="rsvp-mobile" class="block text-sm font-semibold text-navy-900 mb-2">
+                Mobile number <span class="text-red-600">*</span>
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-navy-600 pointer-events-none">
+                  <i class="fa-solid fa-mobile-screen-button"></i>
+                </span>
+                <input type="tel" id="rsvp-mobile" name="mobile" required placeholder="e.g., 0917 123 4567"
+                       class="w-full pl-10 pr-4 py-3 rounded-xl bg-cream-50 border border-cream-300 text-navy-900 placeholder-navy-600/50 focus:outline-none focus:ring-2 focus:ring-navy-800 focus:border-navy-800 transition" />
+              </div>
+            </div>
+
+            <div>
+              <label for="rsvp-email" class="block text-sm font-semibold text-navy-900 mb-2">
+                Email <span class="text-red-600">*</span>
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-navy-600 pointer-events-none">
+                  <i class="fa-regular fa-envelope"></i>
+                </span>
+                <input type="email" id="rsvp-email" name="email" required placeholder="e.g., juan@university.edu.ph"
+                       class="w-full pl-10 pr-4 py-3 rounded-xl bg-cream-50 border border-cream-300 text-navy-900 placeholder-navy-600/50 focus:outline-none focus:ring-2 focus:ring-navy-800 focus:border-navy-800 transition" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 4: Feedback Tab / Box (Free to put words) -->
+          <div class="bg-cream-100/80 rounded-2xl p-5 border border-cream-300">
+            <div class="flex items-center justify-between mb-2">
+              <label for="rsvp-feedback" class="inline-flex items-center gap-2 text-sm font-bold text-navy-900">
+                <span class="px-2.5 py-0.5 rounded-md bg-navy-900 text-cream-100 text-xs uppercase tracking-wider">
+                  Feedback Tab
+                </span>
+                <span>Free to put words</span>
+              </label>
+              <span class="text-xs text-navy-600">Optional</span>
+            </div>
+            <textarea id="rsvp-feedback" name="feedback" rows="3"
+                      placeholder="Write anything here! Song requests, game ideas, food preferences, dietary notes, or holiday greetings..."
+                      class="w-full p-3.5 rounded-xl bg-white border border-cream-300 text-navy-900 placeholder-navy-600/50 focus:outline-none focus:ring-2 focus:ring-navy-800 focus:border-navy-800 transition resize-y"></textarea>
+          </div>
+
+          <!-- Inline Validation / Error Banner -->
+          <div id="form-error-box" class="hidden rounded-xl bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 text-sm flex items-center gap-2.5">
+            <i class="fa-solid fa-circle-exclamation text-rose-600"></i>
+            <span id="form-error-text">Please complete all required fields before submitting.</span>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-xs text-navy-600">
+              <i class="fa-solid fa-shield-halved text-navy-800 mr-1"></i>
+              Your response will be recorded in the participant roster & synced if Google Sheets is connected.
+            </p>
+            <button type="submit" id="submit-btn"
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-base shadow-lg hover:shadow-xl transition-all active:scale-95 cursor-pointer">
+              <span>Submit RSVP</span>
+              <i class="fa-solid fa-check"></i>
+            </button>
+          </div>
+        </form>
+
+        <!-- Success Confirmation View (Shown right after submission) -->
+        <div id="rsvp-success-panel" class="hidden p-8 sm:p-12 text-center space-y-5 bg-cream-50">
+          <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl mx-auto shadow-inner">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <h3 class="font-serif text-2xl sm:text-3xl font-bold text-navy-900">
+            Thank you for your RSVP!
+          </h3>
+          <p id="success-summary-text" class="text-navy-700 max-w-md mx-auto text-sm sm:text-base leading-relaxed">
+            Your response has been saved to the Departmental Christmas Party participant list.
+          </p>
+          <div id="sheets-sync-badge" class="hidden inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
+            <i class="fa-solid fa-table"></i>
+            <span>Synced to Google Sheets</span>
+          </div>
+          <div class="pt-4 flex flex-wrap items-center justify-center gap-3">
+            <button type="button" id="open-participants-from-success"
+                    class="px-5 py-2.5 rounded-xl bg-navy-900 text-white font-semibold text-sm hover:bg-navy-800 transition cursor-pointer">
+              <i class="fa-solid fa-users mr-1.5"></i> View List of Participants
+            </button>
+            <button type="button" id="submit-another-btn"
+                    class="px-5 py-2.5 rounded-xl bg-white border border-cream-300 text-navy-900 font-semibold text-sm hover:bg-cream-100 transition cursor-pointer">
+              Submit Another Response
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       FOOTER WITH SUBTLE WATERMARK
+       ========================================================= -->
+  <footer class="border-t border-cream-300 bg-cream-200/60 py-8 px-4 text-center text-xs text-navy-700 pb-24 sm:pb-12">
+    <p class="font-medium text-navy-900">Departmental Christmas Party &bull; December 18, 2026</p>
+    <p class="mt-1 text-navy-600">Navy Blue & White / Cream Theme</p>
+    <p class="mt-3 text-[11px] tracking-widest uppercase text-navy-600/60 font-semibold select-none">JCPR</p>
+  </footer>
+
+  <!-- =========================================================
+       5. LOWER-RIGHT FLOATING BRANCH LINK: "LIST OF PARTICIPANTS"
+       ========================================================= -->
+  <button type="button" id="branch-participants-btn"
+          aria-label="Open List of Participants"
+          class="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-navy-900 hover:bg-navy-800 text-white font-semibold text-sm shadow-2xl border-2 border-gold-500/70 hover:scale-105 active:scale-95 transition-all cursor-pointer">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+    <i class="fa-solid fa-users text-cream-200"></i>
+    <span>List of Participants</span>
+    <span id="participant-count-badge"
+          class="ml-0.5 px-2 py-0.5 rounded-full bg-cream-100 text-navy-900 font-bold text-xs">
+      0
+    </span>
+  </button>
+
+  <!-- =========================================================
+       PARTICIPANT LIST & GOOGLE SHEETS BRANCH MODAL
+       ========================================================= -->
+  <div id="participants-modal" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <!-- Backdrop -->
+    <div id="modal-backdrop" class="fixed inset-0 bg-navy-950/75 backdrop-blur-sm transition-opacity"></div>
+
+    <!-- Modal Panel -->
+    <div class="fixed inset-2 sm:inset-6 md:inset-10 bg-cream-50 rounded-3xl shadow-2xl border border-cream-300 flex flex-col overflow-hidden z-10">
+      <!-- Modal Top Header -->
+      <div class="bg-navy-900 text-white px-5 sm:px-8 py-5 flex items-center justify-between border-b border-navy-700 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-cream-100 text-navy-900 flex items-center justify-center font-bold">
+            <i class="fa-solid fa-clipboard-list text-lg"></i>
+          </div>
+          <div>
+            <h2 id="modal-title" class="font-serif text-lg sm:text-2xl font-bold text-white leading-tight">
+              List of Participants
+            </h2>
+            <p class="text-xs text-cream-200/80">Live RSVP Roster & Google Sheets Integration</p>
+          </div>
+        </div>
+        <button type="button" id="close-modal-btn"
+                class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition cursor-pointer"
+                aria-label="Close modal">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Summary Counters Bar -->
+      <div class="bg-cream-100 px-5 sm:px-8 py-4 border-b border-cream-300 grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
+        <div class="bg-white rounded-xl p-3 border border-cream-300">
+          <div class="text-xs text-navy-600 font-medium">Total Responses</div>
+          <div id="stat-total" class="text-xl font-bold text-navy-900">0</div>
+        </div>
+        <div class="bg-white rounded-xl p-3 border border-emerald-200">
+          <div class="text-xs text-emerald-700 font-medium">Sure going!</div>
+          <div id="stat-going" class="text-xl font-bold text-emerald-700">0</div>
+        </div>
+        <div class="bg-white rounded-xl p-3 border border-amber-200">
+          <div class="text-xs text-amber-700 font-medium">Unsure / Trying</div>
+          <div id="stat-unsure" class="text-xl font-bold text-amber-700">0</div>
+        </div>
+        <div class="bg-white rounded-xl p-3 border border-rose-200">
+          <div class="text-xs text-rose-700 font-medium">Can't make it</div>
+          <div id="stat-cant" class="text-xl font-bold text-rose-700">0</div>
+        </div>
+      </div>
+
+      <!-- Toolbar: Search, Filter & Google Sheets Actions -->
+      <div class="px-5 sm:px-8 py-3.5 bg-white border-b border-cream-300 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shrink-0">
+        <!-- Search & Status Filter -->
+        <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
+          <div class="relative flex-1 max-w-xs">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-navy-600/60 text-xs"></i>
+            <input type="text" id="search-participants" placeholder="Search name or section..."
+                   class="w-full pl-8 pr-3 py-2 rounded-xl bg-cream-50 border border-cream-300 text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-800" />
+          </div>
+          <select id="filter-status"
+                  class="px-3 py-2 rounded-xl bg-cream-50 border border-cream-300 text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-800">
+            <option value="ALL">All Statuses</option>
+            <option value="Sure going!">Sure going!</option>
+            <option value="Unsure, but will try to make it">Unsure, but will try to make it</option>
+            <option value="Can't make it">Can't make it</option>
+          </select>
+        </div>
+
+        <!-- Google Sheets Export & Webhook Setup Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="toggle-gsheets-setup"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cream-200 hover:bg-cream-300 text-navy-900 font-semibold text-xs transition cursor-pointer">
+            <i class="fa-solid fa-link text-navy-800"></i>
+            <span>Google Sheets Webhook</span>
+            <span id="gsheets-status-dot" class="w-2 h-2 rounded-full bg-gray-400"></span>
+          </button>
+
+          <button type="button" id="export-csv-btn"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shadow-sm transition cursor-pointer">
+            <i class="fa-solid fa-file-csv"></i>
+            <span>Export for Google Sheets (.CSV)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Google Sheets Live Sync Configuration Drawer -->
+      <div id="gsheets-setup-panel" class="hidden bg-navy-900 text-cream-100 px-5 sm:px-8 py-4 border-b border-navy-700 shrink-0">
+        <div class="max-w-4xl space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-sm text-white flex items-center gap-2">
+                <i class="fa-solid fa-table text-emerald-400"></i>
+                <span>Live Google Sheets Auto-Sync Setup</span>
+              </h3>
+              <p class="text-xs text-cream-200/80">
+                Paste your Google Apps Script Web App URL below so every RSVP automatically appends a row to your Google Sheet.
+              </p>
+            </div>
+            <button type="button" id="copy-apps-script-btn"
+                    class="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium text-gold-400 border border-gold-500/30 transition cursor-pointer">
+              <i class="fa-regular fa-copy mr-1"></i> Copy Apps Script Code
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="url" id="gsheets-webhook-input"
+                   placeholder="https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec"
+                   class="flex-1 px-3.5 py-2 rounded-xl bg-navy-950 border border-navy-700 text-xs text-white placeholder-cream-200/40 focus:outline-none focus:border-gold-400" />
+            <button type="button" id="save-webhook-btn"
+                    class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-xs transition cursor-pointer">
+              Save URL
+            </button>
+          </div>
+          <p id="webhook-feedback-msg" class="text-xs text-emerald-400 hidden"></p>
+        </div>
+      </div>
+
+      <!-- Scrollable Table Container -->
+      <div class="flex-1 overflow-auto p-5 sm:p-8">
+        <div id="empty-roster-state" class="text-center py-14 px-4">
+          <div class="w-14 h-14 rounded-2xl bg-cream-200 text-navy-800 flex items-center justify-center text-2xl mx-auto mb-3">
+            <i class="fa-regular fa-folder-open"></i>
+          </div>
+          <h3 class="font-serif text-lg font-bold text-navy-900">No RSVPs yet</h3>
+          <p class="text-sm text-navy-600 mt-1 max-w-sm mx-auto">
+            Once participants submit their RSVP form, their names, sections, statuses, and feedback will appear here immediately.
+          </p>
+        </div>
+
+        <div id="roster-table-wrapper" class="hidden overflow-x-auto bg-white rounded-2xl border border-cream-300 shadow-sm">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-navy-900 text-cream-100 text-xs uppercase tracking-wider">
+                <th class="py-3.5 px-4 font-semibold">#</th>
+                <th class="py-3.5 px-4 font-semibold">Name</th>
+                <th class="py-3.5 px-4 font-semibold">Section</th>
+                <th class="py-3.5 px-4 font-semibold">Status</th>
+                <th class="py-3.5 px-4 font-semibold">Mobile Number</th>
+                <th class="py-3.5 px-4 font-semibold">Email</th>
+                <th class="py-3.5 px-4 font-semibold">Feedback</th>
+                <th class="py-3.5 px-4 font-semibold text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="participants-tbody" class="divide-y divide-cream-200 text-navy-900">
+              <!-- Rows injected dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT LOGIC: SNOWFALL, RSVP STORAGE, GOOGLE SHEETS SYNC
+       ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------------------------------------------------
+         1. SUBTLE FESTIVE SNOWFALL / STARLIGHT CANVAS
+         --------------------------------------------------------- */
+      const canvas = document.getElementById('snow-canvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+
+      function resizeCanvas() {
+        if (!canvas || !canvas.parentElement) return;
+        canvas.width = canvas.parentElement.offsetWidth;
+        canvas.height = canvas.parentElement.offsetHeight;
+      }
+
+      function initParticles() {
+        particles = [];
+        const count = Math.min(55, Math.floor((canvas.width * canvas.height) / 14000));
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 2.4 + 0.8,
+            speedY: Math.random() * 0.65 + 0.2,
+            speedX: (Math.random() - 0.5) * 0.35,
+            opacity: Math.random() * 0.65 + 0.25,
+            isGold: Math.random() > 0.78
+          });
+        }
+      }
+
+      function animateSnow() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const p of particles) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.isGold
+            ? `rgba(229, 196, 83, ${p.opacity})`
+            : `rgba(250, 246, 238, ${p.opacity})`;
+          ctx.fill();
+
+          p.y += p.speedY;
+          p.x += p.speedX;
+
+          if (p.y > canvas.height) {
+            p.y = -5;
+            p.x = Math.random() * canvas.width;
+          }
+          if (p.x > canvas.width) p.x = 0;
+          if (p.x < 0) p.x = canvas.width;
+        }
+        requestAnimationFrame(animateSnow);
+      }
+
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        initParticles();
+      });
+
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        initParticles();
+        animateSnow();
+      });
+
+      /* ---------------------------------------------------------
+         2. STATE & STORAGE MANAGEMENT (LOCAL + GOOGLE SHEETS)
+         --------------------------------------------------------- */
+      const STORAGE_KEY = 'dept_xmas_party_2026_rsvps';
+      const WEBHOOK_KEY = 'dept_xmas_party_2026_gsheets_url';
+
+      // Google Apps Script template for seamless Google Sheets integration
+      const APPS_SCRIPT_TEMPLATE = `function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["Timestamp", "Name", "Section", "Status", "Mobile Number", "Email", "Feedback"]);
+  }
+  sheet.appendRow([
+    data.timestamp,
+    data.name,
+    data.section,
+    data.attendance,
+    data.mobile,
+    data.email,
+    data.feedback
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({ result: "success" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+      function loadParticipants() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (err) {
+          console.error('Error reading RSVPs:', err);
+          return [];
+        }
+      }
+
+      function saveParticipants(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (err) {
+          console.error('Error saving RSVPs:', err);
+        }
+      }
+
+      function getWebhookUrl() {
+        return localStorage.getItem(WEBHOOK_KEY) || '';
+      }
+
+      /* ---------------------------------------------------------
+         3. DOM REFERENCES
+         --------------------------------------------------------- */
+      const rsvpForm = document.getElementById('rsvp-form');
+      const formErrorBox = document.getElementById('form-error-box');
+      const formErrorText = document.getElementById('form-error-text');
+      const successPanel = document.getElementById('rsvp-success-panel');
+      const successSummaryText = document.getElementById('success-summary-text');
+      const sheetsSyncBadge = document.getElementById('sheets-sync-badge');
+      const submitAnotherBtn = document.getElementById('submit-another-btn');
+      const openParticipantsFromSuccess = document.getElementById('open-participants-from-success');
+
+      // Branch button & Modal elements
+      const branchBtn = document.getElementById('branch-participants-btn');
+      const countBadge = document.getElementById('participant-count-badge');
+      const modal = document.getElementById('participants-modal');
+      const modalBackdrop = document.getElementById('modal-backdrop');
+      const closeModalBtn = document.getElementById('close-modal-btn');
+
+      // Table & Stats
+      const statTotal = document.getElementById('stat-total');
+      const statGoing = document.getElementById('stat-going');
+      const statUnsure = document.getElementById('stat-unsure');
+      const statCant = document.getElementById('stat-cant');
+      const searchInput = document.getElementById('search-participants');
+      const filterStatus = document.getElementById('filter-status');
+      const emptyRosterState = document.getElementById('empty-roster-state');
+      const rosterTableWrapper = document.getElementById('roster-table-wrapper');
+      const participantsTbody = document.getElementById('participants-tbody');
+
+      // Google Sheets UI
+      const toggleGsheetsSetup = document.getElementById('toggle-gsheets-setup');
+      const gsheetsSetupPanel = document.getElementById('gsheets-setup-panel');
+      const gsheetsWebhookInput = document.getElementById('gsheets-webhook-input');
+      const saveWebhookBtn = document.getElementById('save-webhook-btn');
+      const copyAppsScriptBtn = document.getElementById('copy-apps-script-btn');
+      const webhookFeedbackMsg = document.getElementById('webhook-feedback-msg');
+      const gsheetsStatusDot = document.getElementById('gsheets-status-dot');
+      const exportCsvBtn = document.getElementById('export-csv-btn');
+
+      /* ---------------------------------------------------------
+         4. RENDER PARTICIPANTS & STATS
+         --------------------------------------------------------- */
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function getStatusBadgeHtml(status) {
+        if (status === 'Sure going!') {
+          return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 whitespace-nowrap">
+            <i class="fa-solid fa-circle-check"></i> Sure going!
+          </span>`;
+        }
+        if (status === 'Unsure, but will try to make it') {
+          return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 whitespace-nowrap">
+            <i class="fa-solid fa-clock"></i> Unsure, trying
+          </span>`;
+        }
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 whitespace-nowrap">
+          <i class="fa-solid fa-circle-xmark"></i> Can't make it
+        </span>`;
+      }
+
+      function updateUI() {
+        const list = loadParticipants();
+        countBadge.textContent = list.length;
+
+        // Stats
+        statTotal.textContent = list.length;
+        statGoing.textContent = list.filter(p => p.attendance === 'Sure going!').length;
+        statUnsure.textContent = list.filter(p => p.attendance === 'Unsure, but will try to make it').length;
+        statCant.textContent = list.filter(p => p.attendance === "Can't make it").length;
+
+        // Webhook status indicator
+        const savedUrl = getWebhookUrl();
+        if (savedUrl) {
+          gsheetsStatusDot.classList.remove('bg-gray-400');
+          gsheetsStatusDot.classList.add('bg-emerald-500');
+          gsheetsWebhookInput.value = savedUrl;
+        } else {
+          gsheetsStatusDot.classList.remove('bg-emerald-500');
+          gsheetsStatusDot.classList.add('bg-gray-400');
+        }
+
+        // Filter & Search
+        const query = (searchInput.value || '').trim().toLowerCase();
+        const statusFilter = filterStatus.value;
+
+        const filtered = list.filter(item => {
+          const matchesQuery =
+            item.name.toLowerCase().includes(query) ||
+            item.section.toLowerCase().includes(query) ||
+            (item.feedback && item.feedback.toLowerCase().includes(query));
+          const matchesStatus = statusFilter === 'ALL' || item.attendance === statusFilter;
+          return matchesQuery && matchesStatus;
+        });
+
+        if (filtered.length === 0) {
+          emptyRosterState.classList.remove('hidden');
+          rosterTableWrapper.classList.add('hidden');
+          participantsTbody.innerHTML = '';
+          return;
+        }
+
+        emptyRosterState.classList.add('hidden');
+        rosterTableWrapper.classList.remove('hidden');
+
+        participantsTbody.innerHTML = filtered.map((item, idx) => `
+          <tr class="hover:bg-cream-50/90 transition-colors">
+            <td class="py-3 px-4 font-mono text-xs text-navy-600">${idx + 1}</td>
+            <td class="py-3 px-4 font-semibold text-navy-900 whitespace-nowrap">${escapeHtml(item.name)}</td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <span class="px-2.5 py-0.5 rounded-md bg-cream-200 text-navy-900 font-medium text-xs">
+                ${escapeHtml(item.section)}
+              </span>
+            </td>
+            <td class="py-3 px-4">${getStatusBadgeHtml(item.attendance)}</td>
+            <td class="py-3 px-4 text-xs font-mono text-navy-800 whitespace-nowrap">${escapeHtml(item.mobile)}</td>
+            <td class="py-3 px-4 text-xs text-navy-700 whitespace-nowrap">${escapeHtml(item.email)}</td>
+            <td class="py-3 px-4 text-xs text-navy-700 max-w-xs break-words">
+              ${item.feedback ? escapeHtml(item.feedback) : '<span class="text-navy-600/40 italic">—</span>'}
+            </td>
+            <td class="py-3 px-4 text-right">
+              <button type="button" data-delete-id="${escapeHtml(item.id)}"
+                      title="Remove entry"
+                      class="text-xs text-rose-600 hover:text-rose-800 px-2 py-1 rounded hover:bg-rose-50 transition cursor-pointer">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      /* ---------------------------------------------------------
+         5. FORM SUBMISSION & GOOGLE SHEETS POST
+         --------------------------------------------------------- */
+      async function sendToGoogleSheets(entry) {
+        const webhookUrl = getWebhookUrl();
+        if (!webhookUrl) return false;
+        try {
+          await fetch(webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(entry)
+          });
+          return true;
+        } catch (err) {
+          console.error('Google Sheets sync failed:', err);
+          return false;
+        }
+      }
+
+      rsvpForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        formErrorBox.classList.add('hidden');
+
+        const name = document.getElementById('rsvp-name').value.trim();
+        const section = document.getElementById('rsvp-section-input').value.trim();
+        const mobile = document.getElementById('rsvp-mobile').value.trim();
+        const email = document.getElementById('rsvp-email').value.trim();
+        const feedback = document.getElementById('rsvp-feedback').value.trim();
+        const selectedRadio = rsvpForm.querySelector('input[name="attendance"]:checked');
+
+        if (!name || !section || !selectedRadio || !mobile || !email) {
+          formErrorText.textContent = 'Please fill in your Name, Section, Attendance choice, Mobile number, and Email.';
+          formErrorBox.classList.remove('hidden');
+          return;
+        }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+          formErrorText.textContent = 'Please enter a valid email address.';
+          formErrorBox.classList.remove('hidden');
+          return;
+        }
+
+        const newEntry = {
+          id: 'rsvp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          timestamp: new Date().toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' }),
+          name,
+          section,
+          attendance: selectedRadio.value,
+          mobile,
+          email,
+          feedback
+        };
+
+        const currentList = loadParticipants();
+        currentList.unshift(newEntry);
+        saveParticipants(currentList);
+        updateUI();
+
+        const synced = await sendToGoogleSheets(newEntry);
+
+        // Show Confirmation Screen
+        rsvpForm.classList.add('hidden');
+        successPanel.classList.remove('hidden');
+        successSummaryText.textContent = `Hi ${name} (${section})! Your status "${selectedRadio.value}" has been recorded for December 18, 2026.`;
+
+        if (synced) {
+          sheetsSyncBadge.classList.remove('hidden');
+        } else {
+          sheetsSyncBadge.classList.add('hidden');
+        }
+      });
+
+      submitAnotherBtn.addEventListener('click', () => {
+        rsvpForm.reset();
+        successPanel.classList.add('hidden');
+        rsvpForm.classList.remove('hidden');
+      });
+
+      /* ---------------------------------------------------------
+         6. MODAL & GOOGLE SHEETS CONTROLS
+         --------------------------------------------------------- */
+      function openModal() {
+        updateUI();
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal() {
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+
+      branchBtn.addEventListener('click', openModal);
+      openParticipantsFromSuccess.addEventListener('click', openModal);
+      closeModalBtn.addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', closeModal);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+          closeModal();
+        }
+      });
+
+      // Delete individual entry
+      participantsTbody.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-delete-id]');
+        if (!btn) return;
+        const idToRemove = btn.getAttribute('data-delete-id');
+        const updated = loadParticipants().filter(item => item.id !== idToRemove);
+        saveParticipants(updated);
+        updateUI();
+      });
+
+      // Search & Filter listeners
+      searchInput.addEventListener('input', updateUI);
+      filterStatus.addEventListener('change', updateUI);
+
+      // Toggle Google Sheets Setup Panel
+      toggleGsheetsSetup.addEventListener('click', () => {
+        gsheetsSetupPanel.classList.toggle('hidden');
+      });
+
+      // Save Webhook URL
+      saveWebhookBtn.addEventListener('click', () => {
+        const url = gsheetsWebhookInput.value.trim();
+        if (url) {
+          localStorage.setItem(WEBHOOK_KEY, url);
+          webhookFeedbackMsg.textContent = 'Google Sheets Web App URL saved! New RSVPs will sync automatically.';
+          webhookFeedbackMsg.classList.remove('hidden', 'text-rose-400');
+          webhookFeedbackMsg.classList.add('text-emerald-400');
+        } else {
+          localStorage.removeItem(WEBHOOK_KEY);
+          webhookFeedbackMsg.textContent = 'Google Sheets Web App URL cleared.';
+          webhookFeedbackMsg.classList.remove('hidden', 'text-emerald-400');
+          webhookFeedbackMsg.classList.add('text-rose-400');
+        }
+        updateUI();
+      });
+
+      // Copy Apps Script Code using document.execCommand('copy')
+      copyAppsScriptBtn.addEventListener('click', () => {
+        const tempArea = document.createElement('textarea');
+        tempArea.value = APPS_SCRIPT_TEMPLATE;
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        try {
+          document.execCommand('copy');
+          webhookFeedbackMsg.textContent = 'Apps Script code copied! Paste it into Extensions > Apps Script in your Google Sheet.';
+          webhookFeedbackMsg.classList.remove('hidden', 'text-rose-400');
+          webhookFeedbackMsg.classList.add('text-emerald-400');
+        } catch (err) {
+          console.error('Copy failed:', err);
+        }
+        document.body.removeChild(tempArea);
+      });
+
+      // Export CSV (Directly importable into Google Sheets)
+      exportCsvBtn.addEventListener('click', () => {
+        const list = loadParticipants();
+        if (list.length === 0) {
+          webhookFeedbackMsg.textContent = 'No participants to export yet.';
+          gsheetsSetupPanel.classList.remove('hidden');
+          webhookFeedbackMsg.classList.remove('hidden', 'text-emerald-400');
+          webhookFeedbackMsg.classList.add('text-rose-400');
+          return;
+        }
+
+        const headers = ['Timestamp', 'Name', 'Section', 'Status', 'Mobile Number', 'Email', 'Feedback'];
+        const csvRows = [
+          headers.join(','),
+          ...list.map(row => [
+            `"${(row.timestamp || '').replace(/"/g, '""')}"`,
+            `"${(row.name || '').replace(/"/g, '""')}"`,
+            `"${(row.section || '').replace(/"/g, '""')}"`,
+            `"${(row.attendance || '').replace(/"/g, '""')}"`,
+            `"${(row.mobile || '').replace(/"/g, '""')}"`,
+            `"${(row.email || '').replace(/"/g, '""')}"`,
+            `"${(row.feedback || '').replace(/"/g, '""')}"`
+          ].join(','))
+        ];
+
+        const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', 'Departmental_Christmas_Party_2026_RSVPs.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      });
+
+      // Initialize UI on load
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
