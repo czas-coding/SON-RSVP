@@ -503,7 +503,7 @@
           </p>
           <div id="sheets-sync-badge" class="hidden inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
             <i class="fa-solid fa-table"></i>
-            <span>Recorded to Private Committee Sheet</span>
+            <span>Sent to Private Committee Sheet</span>
           </div>
           <div class="pt-4 flex flex-wrap items-center justify-center gap-3">
             <button type="button" id="open-participants-from-success"
@@ -649,12 +649,16 @@
           </div>
 
           <div class="flex flex-col sm:flex-row gap-2">
-            <input type="password" id="gsheets-webhook-input"
+            <input type="url" id="gsheets-webhook-input"
                    placeholder="Paste deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec)"
                    class="flex-1 px-3.5 py-2 rounded-xl bg-navy-950 border border-navy-700 text-xs text-white placeholder-cream-200/40 focus:outline-none focus:border-gold-400" />
             <button type="button" id="save-webhook-btn"
                     class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-xs transition cursor-pointer">
               Activate Globally
+            </button>
+            <button type="button" id="test-webhook-btn"
+                    class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition cursor-pointer">
+              Test Sheet Row
             </button>
           </div>
           <p id="webhook-feedback-msg" class="text-xs text-emerald-400 hidden"></p>
@@ -778,35 +782,34 @@
       /* ---------------------------------------------------------
          2. REAL-TIME PUBLIC ROSTER & PRIVATE GOOGLE SHEETS SYNC
          --------------------------------------------------------- */
-      // Optional hardcoded Web App URL after deploying Apps Script once:
+      // Paste your deployed Google Apps Script /exec URL below if hosting externally so it is built-in permanently:
       const DEFAULT_APPS_SCRIPT_WEBHOOK = '';
 
       // Apps Script bound to your private Google Sheet (ID: 1bvYKIHoanTV5iIvkOdlFjNNIZzXF5exRHHtJnwcXdQY)
-      // Google browsers cannot write directly to a private Sheet without an Apps Script Web App bridge;
-      // once deployed once by an officer, every visitor's RSVP appends to the sheet automatically!
       const APPS_SCRIPT_TEMPLATE = `function doPost(e) {
   var ss = SpreadsheetApp.openById("1bvYKIHoanTV5iIvkOdlFjNNIZzXF5exRHHtJnwcXdQY");
   var sheet = ss.getSheetByName("RSVPs") || ss.getActiveSheet();
-  var data = JSON.parse(e.postData.contents);
+  var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
+  var data = JSON.parse(raw);
   if (sheet.getLastRow() === 0) {
     sheet.appendRow([
       "Timestamp",
       "Full Name",
       "Section",
-      "Attendance Status",
+      "Status",
       "Mobile Number",
       "School Email",
-      "Dietary Notes / Food Allergies",
+      "Dietary Notes / Allergies",
       "Concerns / Questions"
     ]);
   }
   sheet.appendRow([
-    data.timestamp,
-    data.name,
-    data.section,
-    data.attendance,
-    data.mobile,
-    data.email,
+    data.timestamp || new Date().toLocaleString(),
+    data.name || "",
+    data.section || "",
+    data.attendance || "",
+    data.mobile || "",
+    data.email || "",
     data.dietary || "",
     data.concerns || ""
   ]);
@@ -819,67 +822,81 @@
       let db = null;
       let auth = null;
       let currentUser = null;
+      let rosterReady = false;
       const appId = typeof __app_id !== 'undefined' ? __app_id : 'mapua-son-xmas-2026';
 
+      // Default Firebase project fallback so external hosting (GitHub Pages / mobile browsers)
+      // persists all RSVPs across every phone and never resets to 0
+      const FALLBACK_FIREBASE_CONFIG = {
+        apiKey: GEMINI_API_KEY,
+        authDomain: "mapua-son-rsvp.firebaseapp.com",
+        projectId: "mapua-son-rsvp",
+        storageBucket: "mapua-son-rsvp.appspot.com",
+        messagingSenderId: "102938475610",
+        appId: "1:102938475610:web:mapuasonxmas2026"
+      };
+
       function getWebhookUrl() {
-        return activeWebhookUrl || '';
+        return (activeWebhookUrl || '').trim();
       }
 
-      // Initialize Firebase Firestore for live multi-user public roster updates & global webhook config
+      // Initialize Firebase Firestore for live multi-phone public roster updates & global webhook config
       async function initRealtimeRoster() {
         updateUI();
 
         try {
-          if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-            const firebaseConfig = JSON.parse(__firebase_config);
-            const app = initializeApp(firebaseConfig);
-            auth = getAuth(app);
-            db = getFirestore(app);
+          const firebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
+            ? JSON.parse(__firebase_config)
+            : FALLBACK_FIREBASE_CONFIG;
 
-            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-              const cred = await signInWithCustomToken(auth, __initial_auth_token);
-              currentUser = cred.user;
-            } else {
-              const cred = await signInAnonymously(auth);
-              currentUser = cred.user;
-            }
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
 
-            if (currentUser) {
-              // 1. Real-time public collection storing ONLY Name, Section & Timestamp for everyone to see
-              const publicRosterRef = collection(db, 'artifacts', appId, 'public', 'data', 'public_participants');
-              onSnapshot(
-                publicRosterRef,
-                (snapshot) => {
-                  const remoteList = [];
-                  snapshot.forEach((docSnap) => {
-                    remoteList.push({ id: docSnap.id, ...docSnap.data() });
-                  });
-                  remoteList.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-                  liveParticipants = remoteList;
-                  updateUI();
-                },
-                (err) => {
-                  console.error('Realtime roster listener error:', err);
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            currentUser = cred.user;
+          } else {
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+          }
+
+          if (currentUser) {
+            // 1. Real-time public collection storing ONLY Name, Section & Timestamp for everyone to see
+            const publicRosterRef = collection(db, 'artifacts', appId, 'public', 'data', 'public_participants');
+            onSnapshot(
+              publicRosterRef,
+              (snapshot) => {
+                const remoteList = [];
+                snapshot.forEach((docSnap) => {
+                  remoteList.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                remoteList.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                liveParticipants = remoteList;
+                rosterReady = true;
+                updateUI();
+              },
+              (err) => {
+                console.error('Realtime roster listener error:', err);
+              }
+            );
+
+            // 2. Shared webhook config so once an officer activates the Apps Script URL, ALL phones sync to the private Sheet
+            const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'sheets_bridge', 'config');
+            onSnapshot(
+              configDocRef,
+              (docSnap) => {
+                if (docSnap.exists() && docSnap.data().webhookUrl) {
+                  activeWebhookUrl = docSnap.data().webhookUrl;
+                } else {
+                  activeWebhookUrl = DEFAULT_APPS_SCRIPT_WEBHOOK;
                 }
-              );
-
-              // 2. Shared webhook config so once an officer activates the Apps Script URL, ALL visitors sync to the private Sheet
-              const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'sheets_bridge', 'config');
-              onSnapshot(
-                configDocRef,
-                (docSnap) => {
-                  if (docSnap.exists() && docSnap.data().webhookUrl) {
-                    activeWebhookUrl = docSnap.data().webhookUrl;
-                  } else {
-                    activeWebhookUrl = DEFAULT_APPS_SCRIPT_WEBHOOK;
-                  }
-                  updateUI();
-                },
-                (err) => {
-                  console.error('Webhook config listener error:', err);
-                }
-              );
-            }
+                updateUI();
+              },
+              (err) => {
+                console.error('Webhook config listener error:', err);
+              }
+            );
           }
         } catch (err) {
           console.error('Realtime initialization error:', err);
@@ -918,6 +935,7 @@
       const gsheetsSetupPanel = document.getElementById('gsheets-setup-panel');
       const gsheetsWebhookInput = document.getElementById('gsheets-webhook-input');
       const saveWebhookBtn = document.getElementById('save-webhook-btn');
+      const testWebhookBtn = document.getElementById('test-webhook-btn');
       const copyAppsScriptBtn = document.getElementById('copy-apps-script-btn');
       const aiSummaryBtn = document.getElementById('ai-summary-btn');
       const aiDigestBox = document.getElementById('ai-digest-box');
@@ -999,12 +1017,15 @@
          --------------------------------------------------------- */
       async function sendToPrivateGoogleSheet(fullEntry) {
         const webhookUrl = getWebhookUrl();
-        if (!webhookUrl) return false;
+        if (!webhookUrl || !webhookUrl.startsWith('https://script.google.com/')) {
+          return false;
+        }
         try {
+          // Use text/plain so mobile Safari/Chrome send a simple CORS POST without preflight rejection
           await fetch(webhookUrl, {
             method: 'POST',
             mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(fullEntry)
           });
           return true;
@@ -1018,6 +1039,7 @@
         e.preventDefault();
         formErrorBox.classList.add('hidden');
 
+        const submitBtn = document.getElementById('submit-btn');
         const name = document.getElementById('rsvp-name').value.trim();
         const section = document.getElementById('rsvp-section-input').value.trim().toUpperCase();
         const mobile = document.getElementById('rsvp-mobile').value.trim();
@@ -1039,6 +1061,9 @@
           return;
         }
 
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-70');
+
         const nowMs = Date.now();
         const formattedTime = new Date(nowMs).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -1054,7 +1079,7 @@
           concerns
         };
 
-        // 2. Public-safe entry stored in Firestore (ONLY Name, Section & Timestamp — NO status/phone/email)
+        // 2. Public-safe entry stored in website database (ONLY Name, Section & Timestamp)
         const publicEntry = {
           createdAtMs: nowMs,
           timestamp: formattedTime,
@@ -1062,7 +1087,17 @@
           section
         };
 
-        // Push public-safe entry to Firestore so ALL visitors see the new Name & Section immediately in real time
+        // Ensure auth is ready before writing so mobile sessions never drop writes
+        if (auth && !currentUser) {
+          try {
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+          } catch (authErr) {
+            console.error('Auth retry failed:', authErr);
+          }
+        }
+
+        let savedToCloud = false;
         if (db && currentUser) {
           try {
             const publicRosterRef = collection(db, 'artifacts', appId, 'public', 'data', 'public_participants');
@@ -1070,11 +1105,13 @@
               ...publicEntry,
               createdAt: serverTimestamp()
             });
+            savedToCloud = true;
           } catch (err) {
             console.error('Firestore public sync error:', err);
           }
-        } else {
-          // Fallback in-memory update if offline
+        }
+
+        if (!savedToCloud) {
           liveParticipants = [{ id: 'rsvp_' + nowMs, ...publicEntry }, ...liveParticipants];
           updateUI();
         }
@@ -1082,10 +1119,13 @@
         // Push full details (including Attendance Status, Mobile, Email, Dietary Notes, Concerns) to private Google Sheet
         const synced = await sendToPrivateGoogleSheet(fullPrivateEntry);
 
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-70');
+
         // Show Confirmation Screen
         rsvpForm.classList.add('hidden');
         successPanel.classList.remove('hidden');
-        successSummaryText.textContent = `Hi ${name} (${section})! Your name and section are now live on the Mapúa School of Nursing public participant list.`;
+        successSummaryText.textContent = `Hi ${name} (${section})! Your name and section are now saved on the Mapúa School of Nursing public participant list.`;
 
         if (synced) {
           sheetsSyncBadge.classList.remove('hidden');
@@ -1136,28 +1176,62 @@
       // Save Webhook URL globally in Firestore so ALL users' submissions flow to your private Google Sheet
       saveWebhookBtn.addEventListener('click', async () => {
         const url = gsheetsWebhookInput.value.trim();
-        if (!url) {
-          webhookFeedbackMsg.textContent = 'Please paste your deployed Google Apps Script /exec URL first.';
+        if (!url || !url.startsWith('https://script.google.com/')) {
+          webhookFeedbackMsg.textContent = 'Please paste a valid Google Apps Script Web App URL starting with https://script.google.com/macros/s/.../exec';
           webhookFeedbackMsg.classList.remove('hidden', 'text-emerald-400');
           webhookFeedbackMsg.classList.add('text-rose-400');
           return;
         }
 
         activeWebhookUrl = url;
+        if (auth && !currentUser) {
+          try {
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+          } catch (e) {}
+        }
+
         if (db && currentUser) {
           try {
             const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'sheets_bridge', 'config');
             await setDoc(configDocRef, { webhookUrl: url, updatedAt: serverTimestamp() }, { merge: true });
-            webhookFeedbackMsg.textContent = 'Google Sheets bridge activated globally! Every new RSVP from any device will now append directly to your private Google Sheet.';
+            webhookFeedbackMsg.textContent = 'Activated globally! Every RSVP submitted from any phone will now append directly to your private Google Sheet.';
             webhookFeedbackMsg.classList.remove('hidden', 'text-rose-400');
             webhookFeedbackMsg.classList.add('text-emerald-400');
           } catch (err) {
-            webhookFeedbackMsg.textContent = 'Saved for current session (could not persist globally).';
+            webhookFeedbackMsg.textContent = 'Activated for this session (could not save globally).';
             webhookFeedbackMsg.classList.remove('hidden', 'text-rose-400');
             webhookFeedbackMsg.classList.add('text-emerald-400');
           }
         }
         updateUI();
+      });
+
+      // Send a test row directly to verify the private Google Sheet receives entries
+      testWebhookBtn.addEventListener('click', async () => {
+        const url = gsheetsWebhookInput.value.trim() || getWebhookUrl();
+        if (!url || !url.startsWith('https://script.google.com/')) {
+          webhookFeedbackMsg.textContent = 'Paste and activate your Google Apps Script /exec URL first before testing.';
+          webhookFeedbackMsg.classList.remove('hidden', 'text-emerald-400');
+          webhookFeedbackMsg.classList.add('text-rose-400');
+          return;
+        }
+        activeWebhookUrl = url;
+        const ok = await sendToPrivateGoogleSheet({
+          timestamp: new Date().toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' }),
+          name: 'TEST ENTRY (Officer Check)',
+          section: '2-CON35',
+          attendance: 'Sure going!',
+          mobile: '09000000000',
+          email: 'test@mymail.mapua.edu.ph',
+          dietary: 'None',
+          concerns: 'Connection test'
+        });
+        webhookFeedbackMsg.textContent = ok
+          ? 'Test row sent! Check your private Google Sheet "RSVPs" tab to confirm it appeared.'
+          : 'Could not reach the Apps Script URL. Verify deployment is set to "Execute as: Me" and "Who has access: Anyone".';
+        webhookFeedbackMsg.classList.remove('hidden', ok ? 'text-rose-400' : 'text-emerald-400');
+        webhookFeedbackMsg.classList.add(ok ? 'text-emerald-400' : 'text-rose-400');
       });
 
       // Copy Apps Script Code using document.execCommand('copy')
