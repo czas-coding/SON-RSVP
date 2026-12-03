@@ -646,7 +646,7 @@
             <i class="fa-solid fa-users-rectangle absolute left-3 top-1/2 -translate-y-1/2 text-navy-600/70 text-xs pointer-events-none"></i>
             <select id="filter-section-select" aria-label="Filter by Section"
                     class="w-full pl-8 pr-8 py-2 rounded-xl bg-cream-50 border border-cream-300 text-sm font-medium text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-800 appearance-none cursor-pointer">
-              <option value="ALL">All Sections</option>
+              <option value="ALL">All Sections (Grouped)</option>
               <option value="1 - CON24">1 - CON24</option>
               <option value="1 - CON25">1 - CON25</option>
               <option value="1 - CON26">1 - CON26</option>
@@ -656,6 +656,7 @@
               <option value="3 - CON13">3 - CON13</option>
               <option value="3 - CON24">3 - CON24</option>
               <option value="4 - CON13">4 - CON13</option>
+              <option value="OTHER">Other Sections</option>
             </select>
             <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-navy-600/70 text-[10px] pointer-events-none"></i>
           </div>
@@ -670,7 +671,7 @@
         </div>
       </div>
 
-      <!-- Scrollable Public Table Container (Only Public Fields: #, Name, Section, Registered) -->
+      <!-- Scrollable Public Segregated Sections Container -->
       <div class="flex-1 overflow-auto p-5 sm:p-8">
         <div id="empty-roster-state" class="text-center py-14 px-4">
           <div class="w-14 h-14 rounded-2xl bg-cream-200 text-navy-800 flex items-center justify-center text-2xl mx-auto mb-3">
@@ -678,24 +679,12 @@
           </div>
           <h3 class="font-serif text-lg font-bold text-navy-900">No RSVPs yet</h3>
           <p class="text-sm text-navy-600 mt-1 max-w-sm mx-auto">
-            Once students submit their RSVP form, their Name and Section will appear here live for everyone to see.
+            Once students submit their RSVP form, their Name and Section will appear here segregated by section.
           </p>
         </div>
 
-        <div id="roster-table-wrapper" class="hidden overflow-x-auto bg-white rounded-2xl border border-cream-300 shadow-sm">
-          <table class="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr class="bg-navy-900 text-cream-100 text-xs uppercase tracking-wider">
-                <th class="py-3.5 px-4 font-semibold">#</th>
-                <th class="py-3.5 px-4 font-semibold">Name</th>
-                <th class="py-3.5 px-4 font-semibold">Section</th>
-                <th class="py-3.5 px-4 font-semibold text-right">Registered</th>
-              </tr>
-            </thead>
-            <tbody id="participants-tbody" class="divide-y divide-cream-200 text-navy-900">
-              <!-- Rows injected dynamically -->
-            </tbody>
-          </table>
+        <div id="roster-table-wrapper" class="hidden space-y-6">
+          <!-- Segregated Section Cards injected dynamically -->
         </div>
       </div>
     </div>
@@ -927,7 +916,6 @@ function doGet(e) {
       const filterSectionSelect = document.getElementById('filter-section-select');
       const emptyRosterState = document.getElementById('empty-roster-state');
       const rosterTableWrapper = document.getElementById('roster-table-wrapper');
-      const participantsTbody = document.getElementById('participants-tbody');
 
       // Quick-select Section buttons in the RSVP form
       const sectionSelectInput = document.getElementById('rsvp-section-input');
@@ -967,52 +955,140 @@ function doGet(e) {
           .replace(/'/g, '&#039;');
       }
 
+      const ORDERED_SECTIONS = [
+        '1 - CON24',
+        '1 - CON25',
+        '1 - CON26',
+        '2 - CON33',
+        '2 - CON34',
+        '2 - CON35',
+        '3 - CON13',
+        '3 - CON24',
+        '4 - CON13'
+      ];
+
+      /**
+       * Normalizes raw section strings from the sheet (e.g. "2-CON34", "2CON34", "2- CON 33")
+       * into canonical "Y - CONXX" labels, and routes anything without 1/2/3/4 in front
+       * (e.g. "CON 34", "CON35", "CON13") into "OTHER".
+       */
+      function normalizeSectionGroup(rawSection) {
+        const cleaned = String(rawSection || '').trim().toUpperCase().replace(/\s+/g, '');
+        const match = cleaned.match(/^([1-4])-?CON(\d+)$/);
+        if (match) {
+          const canonical = `${match[1]} - CON${match[2]}`;
+          if (ORDERED_SECTIONS.includes(canonical)) {
+            return canonical;
+          }
+        }
+        return 'OTHER';
+      }
+
       function updateUI() {
         const list = liveParticipants;
         if (countBadge) countBadge.textContent = list.length;
 
-        // Public Stats: Total Respondents & Distinct Sections
+        // Public Stats: Total Respondents & Distinct Section Groups
         if (statTotal) statTotal.textContent = list.length;
         const uniqueSections = new Set(
-          list.map(p => (p.section || '').trim().toUpperCase()).filter(Boolean)
+          list.map(p => normalizeSectionGroup(p.section)).filter(Boolean)
         );
         if (statSections) statSections.textContent = uniqueSections.size;
 
         // Filter & Search by Name or Section
         const query = (searchInput.value || '').trim().toLowerCase();
         const selectedSectionFilter = (filterSectionSelect ? filterSectionSelect.value : 'ALL').toUpperCase();
+
         const filtered = list.filter(item => {
-          const itemSection = (item.section || '').trim().toUpperCase();
-          const matchesSection = selectedSectionFilter === 'ALL' || itemSection === selectedSectionFilter;
+          const groupKey = normalizeSectionGroup(item.section);
+          const rawSection = (item.section || '').trim();
+          const matchesSection =
+            selectedSectionFilter === 'ALL' ||
+            groupKey === selectedSectionFilter;
           const matchesQuery =
             (item.name || '').toLowerCase().includes(query) ||
-            itemSection.toLowerCase().includes(query);
+            rawSection.toLowerCase().includes(query) ||
+            groupKey.toLowerCase().includes(query);
           return matchesSection && matchesQuery;
         });
 
         if (filtered.length === 0) {
           emptyRosterState.classList.remove('hidden');
           rosterTableWrapper.classList.add('hidden');
-          participantsTbody.innerHTML = '';
+          rosterTableWrapper.innerHTML = '';
           return;
         }
 
         emptyRosterState.classList.add('hidden');
         rosterTableWrapper.classList.remove('hidden');
 
-        // Public table renders ONLY Name and Section (plus row # and timestamp)
-        participantsTbody.innerHTML = filtered.map((item, idx) => `
-          <tr class="hover:bg-cream-50/90 transition-colors">
-            <td class="py-3 px-4 font-mono text-xs text-navy-600">${idx + 1}</td>
-            <td class="py-3 px-4 font-semibold text-navy-900 whitespace-nowrap">${escapeHtml(item.name)}</td>
-            <td class="py-3 px-4 whitespace-nowrap">
-              <span class="px-2.5 py-0.5 rounded-md bg-cream-200 text-navy-900 font-medium text-xs">
-                ${escapeHtml(item.section)}
-              </span>
-            </td>
-            <td class="py-3 px-4 text-right text-xs text-navy-600 whitespace-nowrap">${escapeHtml(item.timestamp)}</td>
-          </tr>
-        `).join('');
+        // Segregate filtered participants into section buckets
+        const buckets = new Map();
+        ORDERED_SECTIONS.forEach(sec => buckets.set(sec, []));
+        buckets.set('OTHER', []);
+
+        filtered.forEach(item => {
+          const groupKey = normalizeSectionGroup(item.section);
+          buckets.get(groupKey).push(item);
+        });
+
+        const groupOrder = [...ORDERED_SECTIONS, 'OTHER'];
+        const renderedCards = [];
+
+        groupOrder.forEach(groupKey => {
+          const members = buckets.get(groupKey) || [];
+          if (members.length === 0) return;
+
+          const isOther = groupKey === 'OTHER';
+          const titleLabel = isOther ? 'Other Sections (No Year Prefix)' : groupKey;
+          const badgeIcon = isOther ? 'fa-folder-open' : 'fa-users-rectangle';
+
+          const rowsHtml = members.map((item, idx) => `
+            <tr class="hover:bg-cream-50/90 transition-colors">
+              <td class="py-3 px-4 font-mono text-xs text-navy-600 w-12">${idx + 1}</td>
+              <td class="py-3 px-4 font-semibold text-navy-900">${escapeHtml(item.name)}</td>
+              <td class="py-3 px-4 whitespace-nowrap">
+                <span class="px-2.5 py-0.5 rounded-md bg-cream-200 text-navy-900 font-medium text-xs">
+                  ${escapeHtml((item.section || '').trim() || 'Unspecified')}
+                </span>
+              </td>
+              <td class="py-3 px-4 text-right text-xs text-navy-600 whitespace-nowrap">${escapeHtml(item.timestamp)}</td>
+            </tr>
+          `).join('');
+
+          renderedCards.push(`
+            <div class="bg-white rounded-2xl border border-cream-300 shadow-sm overflow-hidden">
+              <div class="bg-navy-900 text-white px-4 sm:px-6 py-3 flex items-center justify-between border-b border-navy-700">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-lg bg-cream-100 text-navy-900 flex items-center justify-center text-xs">
+                    <i class="fa-solid ${badgeIcon}"></i>
+                  </span>
+                  <h3 class="font-bold text-sm sm:text-base tracking-wide text-cream-50">${escapeHtml(titleLabel)}</h3>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-400 font-bold text-xs">
+                  ${members.length} ${members.length === 1 ? 'Participant' : 'Participants'}
+                </span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr class="bg-cream-100 text-navy-800 text-[11px] uppercase tracking-wider border-b border-cream-300">
+                      <th class="py-2.5 px-4 font-semibold w-12">#</th>
+                      <th class="py-2.5 px-4 font-semibold">Name</th>
+                      <th class="py-2.5 px-4 font-semibold">Submitted Section</th>
+                      <th class="py-2.5 px-4 font-semibold text-right">Registered</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-cream-200 text-navy-900">
+                    ${rowsHtml}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `);
+        });
+
+        rosterTableWrapper.innerHTML = renderedCards.join('');
       }
 
       /* ---------------------------------------------------------
