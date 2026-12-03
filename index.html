@@ -344,7 +344,7 @@
                   </optgroup>
                   <optgroup label="3rd Year">
                     <option value="3 - CON13">3 - CON13</option>
-                    <option value="3 - CON24">3 - CON24</option>
+                    <option value="3 - CON14">3 - CON14</option>
                   </optgroup>
                   <optgroup label="4th Year">
                     <option value="4 - CON13">4 - CON13</option>
@@ -363,7 +363,7 @@
                 <button type="button" data-section="2 - CON34" class="section-pill px-2.5 py-1 rounded-lg bg-cream-100 hover:bg-navy-900 hover:text-white border border-cream-300 text-navy-800 text-xs font-semibold transition cursor-pointer">2 - CON34</button>
                 <button type="button" data-section="2 - CON35" class="section-pill px-2.5 py-1 rounded-lg bg-cream-100 hover:bg-navy-900 hover:text-white border border-cream-300 text-navy-800 text-xs font-semibold transition cursor-pointer">2 - CON35</button>
                 <button type="button" data-section="3 - CON13" class="section-pill px-2.5 py-1 rounded-lg bg-cream-100 hover:bg-navy-900 hover:text-white border border-cream-300 text-navy-800 text-xs font-semibold transition cursor-pointer">3 - CON13</button>
-                <button type="button" data-section="3 - CON24" class="section-pill px-2.5 py-1 rounded-lg bg-cream-100 hover:bg-navy-900 hover:text-white border border-cream-300 text-navy-800 text-xs font-semibold transition cursor-pointer">3 - CON24</button>
+                <button type="button" data-section="3 - CON14" class="section-pill px-2.5 py-1 rounded-lg bg-cream-100 hover:bg-navy-900 hover:text-white border border-cream-300 text-navy-800 text-xs font-semibold transition cursor-pointer">3 - CON14</button>
                 <button type="button" data-section="4 - CON13" class="section-pill px-2.5 py-1 rounded-lg bg-cream-100 hover:bg-navy-900 hover:text-white border border-cream-300 text-navy-800 text-xs font-semibold transition cursor-pointer">4 - CON13</button>
               </div>
             </div>
@@ -654,7 +654,7 @@
               <option value="2 - CON34">2 - CON34</option>
               <option value="2 - CON35">2 - CON35</option>
               <option value="3 - CON13">3 - CON13</option>
-              <option value="3 - CON24">3 - CON24</option>
+              <option value="3 - CON14">3 - CON14</option>
               <option value="4 - CON13">4 - CON13</option>
               <option value="OTHER">Other Sections</option>
             </select>
@@ -963,268 +963,312 @@ function doGet(e) {
         '2 - CON34',
         '2 - CON35',
         '3 - CON13',
-        '3 - CON24',
+        '3 - CON14',
         '4 - CON13'
       ];
 
-      /**
-       * Normalizes raw section strings from the sheet (e.g. "2-CON34", "2CON34", "2- CON 33")
-       * into canonical "Y - CONXX" labels, and routes anything without 1/2/3/4 in front
-       * (e.g. "CON 34", "CON35", "CON13") into "OTHER".
-       */
-      function normalizeSectionGroup(rawSection) {
-        const cleaned = String(rawSection || '').trim().toUpperCase().replace(/\s+/g, '');
-        const match = cleaned.match(/^([1-4])-?CON(\d+)$/);
+      function normalizeSection(rawSection) {
+        const cleaned = String(rawSection || '').trim().toUpperCase();
+        if (!cleaned) return 'OTHER';
+
+        const compact = cleaned.replace(/[\s\-_]+/g, '');
+        const match = compact.match(/^([1-4])CON(\d{2})$/);
         if (match) {
-          const canonical = `${match[1]} - CON${match[2]}`;
-          if (ORDERED_SECTIONS.includes(canonical)) {
-            return canonical;
+          const candidate = `${match[1]} - CON${match[2]}`;
+          if (ORDERED_SECTIONS.includes(candidate)) {
+            return candidate;
           }
         }
         return 'OTHER';
       }
 
       function updateUI() {
-        const list = liveParticipants;
-        if (countBadge) countBadge.textContent = list.length;
+        const total = liveParticipants.length;
+        if (countBadge) countBadge.textContent = total;
+        if (statTotal) statTotal.textContent = total;
 
-        // Public Stats: Total Respondents & Distinct Section Groups
-        if (statTotal) statTotal.textContent = list.length;
-        const uniqueSections = new Set(
-          list.map(p => normalizeSectionGroup(p.section)).filter(Boolean)
-        );
-        if (statSections) statSections.textContent = uniqueSections.size;
+        const activeGroups = new Set();
+        for (const p of liveParticipants) {
+          activeGroups.add(normalizeSection(p.section));
+        }
+        if (statSections) statSections.textContent = activeGroups.size;
 
-        // Filter & Search by Name or Section
-        const query = (searchInput.value || '').trim().toLowerCase();
-        const selectedSectionFilter = (filterSectionSelect ? filterSectionSelect.value : 'ALL').toUpperCase();
+        const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        const selectedSectionFilter = filterSectionSelect ? filterSectionSelect.value : 'ALL';
 
-        const filtered = list.filter(item => {
-          const groupKey = normalizeSectionGroup(item.section);
-          const rawSection = (item.section || '').trim();
-          const matchesSection =
-            selectedSectionFilter === 'ALL' ||
-            groupKey === selectedSectionFilter;
-          const matchesQuery =
-            (item.name || '').toLowerCase().includes(query) ||
-            rawSection.toLowerCase().includes(query) ||
-            groupKey.toLowerCase().includes(query);
-          return matchesSection && matchesQuery;
-        });
+        if (!emptyRosterState || !rosterTableWrapper) return;
 
-        if (filtered.length === 0) {
+        if (total === 0) {
           emptyRosterState.classList.remove('hidden');
           rosterTableWrapper.classList.add('hidden');
-          rosterTableWrapper.innerHTML = '';
           return;
         }
 
         emptyRosterState.classList.add('hidden');
         rosterTableWrapper.classList.remove('hidden');
 
-        // Segregate filtered participants into section buckets
-        const buckets = new Map();
-        ORDERED_SECTIONS.forEach(sec => buckets.set(sec, []));
-        buckets.set('OTHER', []);
+        // Segregate participants into section buckets
+        const buckets = {};
+        for (const sec of ORDERED_SECTIONS) {
+          buckets[sec] = [];
+        }
+        buckets['OTHER'] = [];
 
-        filtered.forEach(item => {
-          const groupKey = normalizeSectionGroup(item.section);
-          buckets.get(groupKey).push(item);
-        });
+        for (const person of liveParticipants) {
+          const nameStr = String(person.name || '').trim();
+          if (!nameStr) continue;
+          if (query && !nameStr.toLowerCase().includes(query) && !String(person.section || '').toLowerCase().includes(query)) {
+            continue;
+          }
+          const groupKey = normalizeSection(person.section);
+          buckets[groupKey].push(person);
+        }
 
-        const groupOrder = [...ORDERED_SECTIONS, 'OTHER'];
-        const renderedCards = [];
+        const sectionsToRender = selectedSectionFilter === 'ALL'
+          ? [...ORDERED_SECTIONS, 'OTHER']
+          : [selectedSectionFilter];
 
-        groupOrder.forEach(groupKey => {
-          const members = buckets.get(groupKey) || [];
-          if (members.length === 0) return;
+        let html = '';
+        let totalShown = 0;
 
-          const isOther = groupKey === 'OTHER';
-          const titleLabel = isOther ? 'Other Sections (No Year Prefix)' : groupKey;
-          const badgeIcon = isOther ? 'fa-folder-open' : 'fa-users-rectangle';
+        for (const groupKey of sectionsToRender) {
+          const members = buckets[groupKey] || [];
+          if (selectedSectionFilter === 'ALL' && members.length === 0) continue;
+          totalShown += members.length;
 
-          const rowsHtml = members.map((item, idx) => `
-            <tr class="hover:bg-cream-50/90 transition-colors">
-              <td class="py-3 px-4 font-mono text-xs text-navy-600 w-12">${idx + 1}</td>
-              <td class="py-3 px-4 font-semibold text-navy-900">${escapeHtml(item.name)}</td>
-              <td class="py-3 px-4 whitespace-nowrap">
-                <span class="px-2.5 py-0.5 rounded-md bg-cream-200 text-navy-900 font-medium text-xs">
-                  ${escapeHtml((item.section || '').trim() || 'Unspecified')}
-                </span>
-              </td>
-              <td class="py-3 px-4 text-right text-xs text-navy-600 whitespace-nowrap">${escapeHtml(item.timestamp)}</td>
-            </tr>
-          `).join('');
+          const groupTitle = groupKey === 'OTHER'
+            ? 'Other Sections (No Year Prefix)'
+            : groupKey;
+          const badgeClasses = groupKey === 'OTHER'
+            ? 'bg-amber-100 text-amber-900 border-amber-300'
+            : 'bg-navy-900 text-cream-100 border-navy-800';
 
-          renderedCards.push(`
+          html += `
             <div class="bg-white rounded-2xl border border-cream-300 shadow-sm overflow-hidden">
-              <div class="bg-navy-900 text-white px-4 sm:px-6 py-3 flex items-center justify-between border-b border-navy-700">
+              <div class="bg-cream-100/90 px-4 sm:px-6 py-3.5 border-b border-cream-300 flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                  <span class="w-7 h-7 rounded-lg bg-cream-100 text-navy-900 flex items-center justify-center text-xs">
-                    <i class="fa-solid ${badgeIcon}"></i>
+                  <span class="px-3 py-1 rounded-lg text-xs font-bold border ${badgeClasses}">
+                    ${escapeHtml(groupTitle)}
                   </span>
-                  <h3 class="font-bold text-sm sm:text-base tracking-wide text-cream-50">${escapeHtml(titleLabel)}</h3>
                 </div>
-                <span class="px-2.5 py-0.5 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-400 font-bold text-xs">
+                <span class="text-xs font-semibold text-navy-700 bg-white px-2.5 py-1 rounded-full border border-cream-300">
                   ${members.length} ${members.length === 1 ? 'Participant' : 'Participants'}
                 </span>
               </div>
-              <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-sm">
-                  <thead>
-                    <tr class="bg-cream-100 text-navy-800 text-[11px] uppercase tracking-wider border-b border-cream-300">
-                      <th class="py-2.5 px-4 font-semibold w-12">#</th>
-                      <th class="py-2.5 px-4 font-semibold">Name</th>
-                      <th class="py-2.5 px-4 font-semibold">Submitted Section</th>
-                      <th class="py-2.5 px-4 font-semibold text-right">Registered</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-cream-200 text-navy-900">
-                    ${rowsHtml}
-                  </tbody>
-                </table>
-              </div>
+              ${members.length === 0 ? `
+                <div class="p-5 text-center text-xs text-navy-600">
+                  No matching participants in ${escapeHtml(groupTitle)}.
+                </div>
+              ` : `
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="border-b border-cream-200 text-[11px] font-bold uppercase tracking-wider text-navy-600 bg-cream-50/60">
+                        <th class="py-2.5 px-4 sm:px-6 w-12">#</th>
+                        <th class="py-2.5 px-4 sm:px-6">Full Name</th>
+                        <th class="py-2.5 px-4 sm:px-6">Section</th>
+                        <th class="py-2.5 px-4 sm:px-6 text-right">Registered</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-cream-200 text-sm">
+                      ${members.map((m, idx) => `
+                        <tr class="hover:bg-cream-50 transition-colors">
+                          <td class="py-3 px-4 sm:px-6 text-xs font-semibold text-navy-600">${idx + 1}</td>
+                          <td class="py-3 px-4 sm:px-6 font-semibold text-navy-900">${escapeHtml(m.name)}</td>
+                          <td class="py-3 px-4 sm:px-6">
+                            <span class="inline-block px-2.5 py-0.5 rounded-md bg-cream-100 border border-cream-300 text-xs font-medium text-navy-800">
+                              ${escapeHtml(m.section || groupTitle)}
+                            </span>
+                          </td>
+                          <td class="py-3 px-4 sm:px-6 text-right text-xs text-navy-600 whitespace-nowrap">
+                            ${escapeHtml(m.timestamp || '')}
+                          </td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              `}
             </div>
-          `);
-        });
+          `;
+        }
 
-        rosterTableWrapper.innerHTML = renderedCards.join('');
+        if (totalShown === 0) {
+          html = `
+            <div class="bg-white rounded-2xl border border-cream-300 p-8 text-center">
+              <p class="text-sm font-semibold text-navy-900">No participants match your search or section filter.</p>
+              <p class="text-xs text-navy-600 mt-1">Try clearing the search box or choosing "All Sections (Grouped)".</p>
+            </div>
+          `;
+        }
+
+        rosterTableWrapper.innerHTML = html;
       }
 
       /* ---------------------------------------------------------
-         5. FORM SUBMISSION -> PRIVATE GOOGLE SHEET + LIVE PUBLIC LIST
+         5. FORM SUBMISSION & GOOGLE SHEETS SYNC
          --------------------------------------------------------- */
-      async function sendToPrivateGoogleSheet(fullEntry) {
-        const webhookUrl = getWebhookUrl();
-        if (!webhookUrl || !webhookUrl.startsWith('https://script.google.com/')) {
-          return false;
-        }
-        try {
-          await fetch(webhookUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(fullEntry)
-          });
-          return true;
-        } catch (err) {
-          console.error('Private Google Sheets sync failed:', err);
-          return false;
-        }
+      function showFormError(msg) {
+        if (!formErrorBox || !formErrorText) return;
+        formErrorText.textContent = msg;
+        formErrorBox.classList.remove('hidden');
       }
 
-      rsvpForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
+      function hideFormError() {
+        if (!formErrorBox) return;
         formErrorBox.classList.add('hidden');
+      }
 
-        const submitBtn = document.getElementById('submit-btn');
-        const name = document.getElementById('rsvp-name').value.trim();
-        const section = document.getElementById('rsvp-section-input').value.trim().toUpperCase();
-        const mobile = document.getElementById('rsvp-mobile').value.trim();
-        const email = document.getElementById('rsvp-email').value.trim();
-        const dietary = document.getElementById('rsvp-dietary').value.trim();
-        const concerns = document.getElementById('rsvp-concerns').value.trim();
-        const selectedRadio = rsvpForm.querySelector('input[name="attendance"]:checked');
-
-        if (!name || !section || !selectedRadio || !mobile || !email) {
-          formErrorText.textContent = 'Please fill in your Full Name, Section, Attendance choice, Mobile Number, and School Email.';
-          formErrorBox.classList.remove('hidden');
-          return;
-        }
-
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(email)) {
-          formErrorText.textContent = 'Please enter a valid School Email address.';
-          formErrorBox.classList.remove('hidden');
-          return;
-        }
-
-        submitBtn.disabled = true;
-        submitBtn.classList.add('opacity-70');
-
-        const formattedTime = new Date().toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
-
-        // Full entry appended directly to your private Google Sheet
-        const fullPrivateEntry = {
-          timestamp: formattedTime,
-          name,
-          section,
-          attendance: selectedRadio.value,
-          mobile,
-          email,
-          dietary,
-          concerns
-        };
-
-        // Optimistically show Name & Section immediately while Google Sheet saves & refreshes
-        liveParticipants = [{ timestamp: formattedTime, name, section }, ...liveParticipants];
+      function formatManilaTimestamp() {
         try {
-          localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(liveParticipants));
-        } catch (_) {}
-        updateUI();
-
-        const synced = await sendToPrivateGoogleSheet(fullPrivateEntry);
-
-        // Pull authoritative public roster from Google Sheets right after write completes
-        if (synced) {
-          setTimeout(fetchPublicRosterFromBackend, 1500);
+          return new Date().toLocaleString('en-US', {
+            timeZone: 'Asia/Manila',
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true
+          });
+        } catch (_) {
+          return new Date().toLocaleString();
         }
+      }
 
-        submitBtn.disabled = false;
-        submitBtn.classList.remove('opacity-70');
+      if (rsvpForm) {
+        rsvpForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          hideFormError();
 
-        // Show Confirmation Screen
-        rsvpForm.classList.add('hidden');
-        successPanel.classList.remove('hidden');
-        successSummaryText.textContent = `Hi ${name} (${section})! Your name and section are now saved on the Mapúa School of Nursing public participant list.`;
+          const name = (document.getElementById('rsvp-name').value || '').trim();
+          const section = (document.getElementById('rsvp-section-input').value || '').trim();
+          const attendanceEl = rsvpForm.querySelector('input[name="attendance"]:checked');
+          const attendance = attendanceEl ? attendanceEl.value : '';
+          const mobile = (document.getElementById('rsvp-mobile').value || '').trim();
+          const email = (document.getElementById('rsvp-email').value || '').trim();
+          const dietary = (document.getElementById('rsvp-dietary').value || '').trim() || 'None';
+          const concerns = (document.getElementById('rsvp-concerns').value || '').trim() || 'None';
 
-        if (synced) {
-          sheetsSyncBadge.classList.remove('hidden');
-        } else {
-          sheetsSyncBadge.classList.add('hidden');
-        }
-      });
+          if (!name) {
+            showFormError('Please enter your Full Name.');
+            return;
+          }
+          if (!section) {
+            showFormError('Please select your Section.');
+            return;
+          }
+          if (!attendance) {
+            showFormError('Please choose your attendance status.');
+            return;
+          }
+          if (!mobile) {
+            showFormError('Please enter your Mobile Number.');
+            return;
+          }
+          if (!email || !email.includes('@')) {
+            showFormError('Please enter a valid School Email address.');
+            return;
+          }
 
-      submitAnotherBtn.addEventListener('click', () => {
-        rsvpForm.reset();
-        syncSectionPills('');
-        successPanel.classList.add('hidden');
-        rsvpForm.classList.remove('hidden');
-      });
+          const submitBtn = document.getElementById('submit-btn');
+          const originalBtnHtml = submitBtn.innerHTML;
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<span>Submitting RSVP...</span><i class="fa-solid fa-spinner fa-spin"></i>';
+
+          const timestamp = formatManilaTimestamp();
+          const payload = {
+            timestamp,
+            name,
+            section,
+            attendance,
+            mobile,
+            email,
+            dietary,
+            concerns
+          };
+
+          // Optimistically prepend to live public roster (only public fields)
+          liveParticipants.unshift({ timestamp, name, section });
+          try {
+            localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(liveParticipants));
+          } catch (_) {}
+          updateUI();
+
+          let syncedToSheet = false;
+          const url = getWebhookUrl();
+          if (url && url.startsWith('https://script.google.com/')) {
+            try {
+              await fetch(url, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+              });
+              syncedToSheet = true;
+            } catch (err) {
+              console.error('Google Sheets sync error:', err);
+            }
+          }
+
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnHtml;
+
+          rsvpForm.classList.add('hidden');
+          successPanel.classList.remove('hidden');
+          successSummaryText.textContent = `Thank you, ${name} (${section})! Your response ("${attendance}") has been recorded.`;
+
+          if (syncedToSheet && sheetsSyncBadge) {
+            sheetsSyncBadge.classList.remove('hidden');
+          } else if (sheetsSyncBadge) {
+            sheetsSyncBadge.classList.add('hidden');
+          }
+
+          // Re-fetch canonical roster after a short delay
+          setTimeout(fetchPublicRosterFromBackend, 2500);
+        });
+      }
+
+      if (submitAnotherBtn) {
+        submitAnotherBtn.addEventListener('click', () => {
+          rsvpForm.reset();
+          syncSectionPills('');
+          hideFormError();
+          successPanel.classList.add('hidden');
+          rsvpForm.classList.remove('hidden');
+        });
+      }
 
       /* ---------------------------------------------------------
-         6. MODAL, OFFICER SHEETS SETUP & AI DIGEST HELPER
+         6. MODAL CONTROLS & FILTERS
          --------------------------------------------------------- */
-      function openModal() {
-        fetchPublicRosterFromBackend();
-        updateUI();
+      function openParticipantsModal() {
+        if (!modal) return;
         modal.classList.remove('hidden');
         document.body.style.overflow = 'hidden';
+        fetchPublicRosterFromBackend();
       }
 
-      function closeModal() {
+      function closeParticipantsModal() {
+        if (!modal) return;
         modal.classList.add('hidden');
         document.body.style.overflow = '';
       }
 
-      branchBtn.addEventListener('click', openModal);
-      openParticipantsFromSuccess.addEventListener('click', openModal);
-      closeModalBtn.addEventListener('click', closeModal);
-      modalBackdrop.addEventListener('click', closeModal);
+      if (branchBtn) branchBtn.addEventListener('click', openParticipantsModal);
+      if (openParticipantsFromSuccess) openParticipantsFromSuccess.addEventListener('click', openParticipantsModal);
+      if (closeModalBtn) closeModalBtn.addEventListener('click', closeParticipantsModal);
+      if (modalBackdrop) modalBackdrop.addEventListener('click', closeParticipantsModal);
 
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
-          closeModal();
+        if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+          closeParticipantsModal();
         }
       });
 
-      // Search & Section filter listeners
-      searchInput.addEventListener('input', updateUI);
-      if (filterSectionSelect) {
-        filterSectionSelect.addEventListener('change', updateUI);
-      }
+      if (searchInput) searchInput.addEventListener('input', updateUI);
+      if (filterSectionSelect) filterSectionSelect.addEventListener('change', updateUI);
 
-      // Start live cross-device polling immediately on page load
+      // Start live polling immediately on load
       startLivePolling();
     })();
   </script>
