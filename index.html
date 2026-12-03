@@ -527,7 +527,7 @@
     <p class="font-medium text-navy-900">Mapúa School of Nursing &bull; Departmental Christmas Party 2026</p>
     <p class="mt-1 text-navy-600">December 18, 2026 &bull; Navy Blue & White / Cream Theme</p>
     <p class="mt-1 text-navy-600">Questions or concerns? Message <strong>SC President JC Suano</strong></p>
-    <p class="mt-3 text-[11px] tracking-widest uppercase text-navy-600/60 font-semibold select-none">JCPR</p>
+    <p class="mt-3 text-[11px] tracking-wide text-navy-600/75 font-medium select-none">Coded by Jian Czeska Ramos &mdash; All rights reserved</p>
   </footer>
 
   <!-- =========================================================
@@ -596,7 +596,7 @@
         </div>
       </div>
 
-      <!-- Toolbar: Search & Officer-Only Google Sheets Integration -->
+      <!-- Toolbar: Search & Privacy Notice -->
       <div class="px-5 sm:px-8 py-3.5 bg-white border-b border-cream-300 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shrink-0">
         <!-- Search by Name or Section -->
         <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
@@ -607,62 +607,12 @@
           </div>
         </div>
 
-        <!-- Privacy Notice & Officer Setup Toggle (Does NOT expose private sheet URL) -->
+        <!-- Privacy Notice -->
         <div class="flex flex-wrap items-center gap-2">
           <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cream-100 border border-cream-300 text-[11px] text-navy-700">
             <i class="fa-solid fa-eye-slash text-navy-800"></i>
             <span>Public view shows Name & Section only</span>
           </span>
-
-          <button type="button" id="toggle-gsheets-setup"
-                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cream-200 hover:bg-cream-300 text-navy-900 font-semibold text-xs transition cursor-pointer">
-            <i class="fa-solid fa-gear text-navy-800"></i>
-            <span>Officer Sheets Sync</span>
-            <span id="gsheets-status-dot" class="w-2 h-2 rounded-full bg-gray-400"></span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Collapsible Officer Google Sheets Live Sync Configuration Drawer -->
-      <div id="gsheets-setup-panel" class="hidden bg-navy-900 text-cream-100 px-5 sm:px-8 py-4 border-b border-navy-700 shrink-0">
-        <div class="max-w-4xl space-y-3">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h3 class="font-bold text-sm text-white flex items-center gap-2">
-                <i class="fa-solid fa-table text-emerald-400"></i>
-                <span>Private Google Sheets Continuous Sync (Officers Only)</span>
-              </h3>
-              <p class="text-xs text-cream-200/80">
-                All full respondent records (Name, Section, Attendance Status, Mobile, School Email, Dietary Notes & Concerns) append directly to your private committee spreadsheet without exposing the sheet link to the public.
-              </p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" id="copy-apps-script-btn"
-                      class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium text-gold-400 border border-gold-500/30 transition cursor-pointer">
-                <i class="fa-regular fa-copy mr-1"></i> Copy Apps Script Code
-              </button>
-              <button type="button" id="ai-summary-btn"
-                      class="px-3 py-1.5 rounded-lg bg-emerald-600/80 hover:bg-emerald-600 text-xs font-medium text-white transition cursor-pointer">
-                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> AI Section Breakdown
-              </button>
-            </div>
-          </div>
-
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input type="url" id="gsheets-webhook-input"
-                   placeholder="Paste deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec)"
-                   class="flex-1 px-3.5 py-2 rounded-xl bg-navy-950 border border-navy-700 text-xs text-white placeholder-cream-200/40 focus:outline-none focus:border-gold-400" />
-            <button type="button" id="save-webhook-btn"
-                    class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 font-bold text-xs transition cursor-pointer">
-              Connect & Sync
-            </button>
-            <button type="button" id="test-webhook-btn"
-                    class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition cursor-pointer">
-              Test Sheet Row
-            </button>
-          </div>
-          <p id="webhook-feedback-msg" class="text-xs text-emerald-400 hidden"></p>
-          <div id="ai-digest-box" class="hidden rounded-xl bg-navy-950/90 border border-navy-700 p-3.5 text-xs text-cream-100 leading-relaxed whitespace-pre-line"></div>
         </div>
       </div>
 
@@ -924,18 +874,6 @@ function doGet(e) {
       const rosterTableWrapper = document.getElementById('roster-table-wrapper');
       const participantsTbody = document.getElementById('participants-tbody');
 
-      // Officer Google Sheets & AI Digest UI
-      const toggleGsheetsSetup = document.getElementById('toggle-gsheets-setup');
-      const gsheetsSetupPanel = document.getElementById('gsheets-setup-panel');
-      const gsheetsWebhookInput = document.getElementById('gsheets-webhook-input');
-      const saveWebhookBtn = document.getElementById('save-webhook-btn');
-      const testWebhookBtn = document.getElementById('test-webhook-btn');
-      const copyAppsScriptBtn = document.getElementById('copy-apps-script-btn');
-      const aiSummaryBtn = document.getElementById('ai-summary-btn');
-      const aiDigestBox = document.getElementById('ai-digest-box');
-      const webhookFeedbackMsg = document.getElementById('webhook-feedback-msg');
-      const gsheetsStatusDot = document.getElementById('gsheets-status-dot');
-
       /* ---------------------------------------------------------
          4. RENDER PUBLIC PARTICIPANTS (NAME & SECTION ONLY)
          --------------------------------------------------------- */
@@ -958,19 +896,6 @@ function doGet(e) {
           list.map(p => (p.section || '').trim().toUpperCase()).filter(Boolean)
         );
         statSections.textContent = uniqueSections.size;
-
-        // Webhook status indicator
-        const savedUrl = getWebhookUrl();
-        if (savedUrl) {
-          gsheetsStatusDot.classList.remove('bg-gray-400');
-          gsheetsStatusDot.classList.add('bg-emerald-500');
-          if (document.activeElement !== gsheetsWebhookInput) {
-            gsheetsWebhookInput.value = savedUrl;
-          }
-        } else {
-          gsheetsStatusDot.classList.remove('bg-emerald-500');
-          gsheetsStatusDot.classList.add('bg-gray-400');
-        }
 
         // Filter & Search by Name or Section
         const query = (searchInput.value || '').trim().toLowerCase();
@@ -1134,106 +1059,6 @@ function doGet(e) {
 
       // Search listener
       searchInput.addEventListener('input', updateUI);
-
-      // Toggle Officer Google Sheets Setup Panel
-      toggleGsheetsSetup.addEventListener('click', () => {
-        gsheetsSetupPanel.classList.toggle('hidden');
-      });
-
-      // Test & Connect Webhook URL for this session (remember to paste into DEPLOYED_APPS_SCRIPT_URL in index.html for GitHub!)
-      saveWebhookBtn.addEventListener('click', async () => {
-        const url = gsheetsWebhookInput.value.trim();
-        if (!url || !url.startsWith('https://script.google.com/')) {
-          webhookFeedbackMsg.textContent = 'Please paste a valid Google Apps Script Web App URL starting with https://script.google.com/macros/s/.../exec';
-          webhookFeedbackMsg.classList.remove('hidden', 'text-emerald-400');
-          webhookFeedbackMsg.classList.add('text-rose-400');
-          return;
-        }
-
-        activeWebhookUrl = url;
-        await fetchPublicRosterFromBackend();
-        startLivePolling();
-
-        webhookFeedbackMsg.textContent = 'Connected! To make this permanent for all phones on GitHub Pages, paste this /exec URL into const DEPLOYED_APPS_SCRIPT_URL = "..." inside index.html and commit to GitHub.';
-        webhookFeedbackMsg.classList.remove('hidden', 'text-rose-400');
-        webhookFeedbackMsg.classList.add('text-emerald-400');
-        updateUI();
-      });
-
-      // Send a test row directly to verify the private Google Sheet receives entries
-      testWebhookBtn.addEventListener('click', async () => {
-        const url = gsheetsWebhookInput.value.trim() || getWebhookUrl();
-        if (!url || !url.startsWith('https://script.google.com/')) {
-          webhookFeedbackMsg.textContent = 'Paste your Google Apps Script /exec URL first before testing.';
-          webhookFeedbackMsg.classList.remove('hidden', 'text-emerald-400');
-          webhookFeedbackMsg.classList.add('text-rose-400');
-          return;
-        }
-        activeWebhookUrl = url;
-        const ok = await sendToPrivateGoogleSheet({
-          timestamp: new Date().toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' }),
-          name: 'TEST ENTRY (Officer Check)',
-          section: '2-CON35',
-          attendance: 'Sure going!',
-          mobile: '09000000000',
-          email: 'test@mymail.mapua.edu.ph',
-          dietary: 'None',
-          concerns: 'Connection test'
-        });
-        if (ok) setTimeout(fetchPublicRosterFromBackend, 1500);
-        webhookFeedbackMsg.textContent = ok
-          ? 'Test row sent! Check your private Google Sheet "RSVPs" tab and public list.'
-          : 'Could not reach the Apps Script URL. Verify deployment is set to "Execute as: Me" and "Who has access: Anyone".';
-        webhookFeedbackMsg.classList.remove('hidden', ok ? 'text-rose-400' : 'text-emerald-400');
-        webhookFeedbackMsg.classList.add(ok ? 'text-emerald-400' : 'text-rose-400');
-      });
-
-      // Copy Apps Script Code using document.execCommand('copy')
-      copyAppsScriptBtn.addEventListener('click', () => {
-        const tempArea = document.createElement('textarea');
-        tempArea.value = APPS_SCRIPT_TEMPLATE;
-        document.body.appendChild(tempArea);
-        tempArea.select();
-        try {
-          document.execCommand('copy');
-          webhookFeedbackMsg.textContent = 'Apps Script code copied! Paste it into your Google Sheet > Extensions > Apps Script, Deploy > New deployment > Web App (Who has access: Anyone), and paste the /exec URL into DEPLOYED_APPS_SCRIPT_URL in index.html.';
-          webhookFeedbackMsg.classList.remove('hidden', 'text-rose-400');
-          webhookFeedbackMsg.classList.add('text-emerald-400');
-        } catch (err) {
-          console.error('Copy failed:', err);
-        }
-        document.body.removeChild(tempArea);
-      });
-
-      // Optional Officer AI Section Breakdown using split GEMINI_API_KEY
-      aiSummaryBtn.addEventListener('click', async () => {
-        aiDigestBox.classList.remove('hidden');
-        aiDigestBox.textContent = 'Generating section headcount breakdown...';
-
-        const summaryPayload = liveParticipants.map(p => `${p.section}: ${p.name}`).join('\n') || 'No participants yet.';
-
-        try {
-          const response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                contents: [{
-                  parts: [{
-                    text: `Summarize this Mapúa School of Nursing Christmas Party RSVP count grouped by section in 4 short bullet points for student council officers:\n${summaryPayload}`
-                  }]
-                }]
-              })
-            }
-          );
-          const data = await response.json();
-          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          aiDigestBox.textContent = text || 'Section breakdown unavailable right now. Check your live counts above.';
-        } catch (err) {
-          aiDigestBox.textContent = `Total Registered: ${liveParticipants.length}`;
-        }
-      });
 
       // Start live cross-device polling immediately on page load
       startLivePolling();
