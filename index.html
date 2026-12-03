@@ -329,8 +329,42 @@
                 <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-navy-600 pointer-events-none">
                   <i class="fa-solid fa-users-rectangle"></i>
                 </span>
-                <input type="text" id="rsvp-section-input" name="section" required placeholder="e.g., 2-CON35"
-                       class="w-full pl-10 pr-4 py-3 rounded-xl bg-cream-50 border border-cream-300 text-navy-900 placeholder-navy-600/50 focus:outline-none focus:ring-2 focus:ring-navy-800 focus:border-navy-800 transition" />
+                <select id="rsvp-section-input" name="section" required
+                        class="w-full pl-10 pr-10 py-3 rounded-xl bg-cream-50 border border-cream-300 text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-800 focus:border-navy-800 transition appearance-none cursor-pointer">
+                  <option value="" disabled selected>Select your section...</option>
+                  <optgroup label="1st Year">
+                    <option value="1 - CON24">1 - CON24</option>
+                    <option value="1 - CON25">1 - CON25</option>
+                    <option value="1 - CON26">1 - CON26</option>
+                  </optgroup>
+                  <optgroup label="2nd Year">
+                    <option value="2 - CON33">2 - CON33</option>
+                    <option value="2 - CON34">2 - CON34</option>
+                    <option value="2 - CON35">2 - CON35</option>
+                  </optgroup>
+                  <optgroup label="3rd Year">
+                    <option value="3 - CON13">3 - CON13</option>
+                    <option value="3 - CON24">3 - CON24</option>
+                  </optgroup>
+                  <optgroup label="4th Year">
+                    <option value="4 - CON13">4 - CON13</option>
+                  </optgroup>
+                </select>
+                <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-navy-600 pointer-events-none">
+                  <i class="fa-solid fa-chevron-down text-xs"></i>
+                </span>
+              </div>
+              <!-- Quick-Select Section Buttons -->
+              <div id="quick-section-buttons" class="mt-2.5 flex flex-wrap gap-1.5">
+                <button type="button" data-section="1 - CON24" class="section-pill px-2.5 py-1 rounded-lg bg-cream-100 hover:bg-navy-900 hover:text-white border border-cream-300 text-navy-800 text-xs font-semibold transition cursor-pointer">1 - CON24</button>
+                <button type="button" data-section="1 - CON25" class="section-pill px-2.5 py-1 rounded-lg bg-cream-100 hover:bg-navy-900 hover:text-white border border-cream-300 text-navy-800 text-xs font-semibold transition cursor-pointer">1 - CON25</button>
+                <button type="button" data-section="1 - CON26" class="section-pill px-2.5 py-1 rounded-lg bg-cream-100 hover:bg-navy-900 hover:text-white border border-cream-300 text-navy-800 text-xs font-semibold transition cursor-pointer">1 - CON26</button>
+                <button type="button" data-section="2 - CON33" class="section-pill px-2.5 py-1 rounded-lg bg-cream-100 hover:bg-navy-900 hover:text-white border border-cream-300 text-navy-800 text-xs font-semibold transition cursor-pointer">2 - CON33</button>
+                <button type="button" data-section="2 - CON34" class="section-pill px-2.5 py-1 rounded-lg bg-cream-100 hover:bg-navy-900 hover:text-white border border-cream-300 text-navy-800 text-xs font-semibold transition cursor-pointer">2 - CON34</button>
+                <button type="button" data-section="2 - CON35" class="section-pill px-2.5 py-1 rounded-lg bg-cream-100 hover:bg-navy-900 hover:text-white border border-cream-300 text-navy-800 text-xs font-semibold transition cursor-pointer">2 - CON35</button>
+                <button type="button" data-section="3 - CON13" class="section-pill px-2.5 py-1 rounded-lg bg-cream-100 hover:bg-navy-900 hover:text-white border border-cream-300 text-navy-800 text-xs font-semibold transition cursor-pointer">3 - CON13</button>
+                <button type="button" data-section="3 - CON24" class="section-pill px-2.5 py-1 rounded-lg bg-cream-100 hover:bg-navy-900 hover:text-white border border-cream-300 text-navy-800 text-xs font-semibold transition cursor-pointer">3 - CON24</button>
+                <button type="button" data-section="4 - CON13" class="section-pill px-2.5 py-1 rounded-lg bg-cream-100 hover:bg-navy-900 hover:text-white border border-cream-300 text-navy-800 text-xs font-semibold transition cursor-pointer">4 - CON13</button>
               </div>
             </div>
           </div>
@@ -527,7 +561,7 @@
     <p class="font-medium text-navy-900">Mapúa School of Nursing &bull; Departmental Christmas Party 2026</p>
     <p class="mt-1 text-navy-600">December 18, 2026 &bull; Navy Blue & White / Cream Theme</p>
     <p class="mt-1 text-navy-600">Questions or concerns? Message <strong>SC President JC Suano</strong></p>
-    <p class="mt-3 text-[11px] tracking-wide text-navy-600/75 font-medium select-none">Coded by Jian Czeska Ramos &mdash; All rights reserved</p>
+    <p class="mt-3 text-[11px] tracking-wide text-navy-600/75 font-medium select-none">Coded by Jian Czeska &mdash; All rights reserved</p>
   </footer>
 
   <!-- =========================================================
@@ -578,32 +612,52 @@
       <div class="bg-cream-100 px-5 sm:px-8 py-4 border-b border-cream-300 grid grid-cols-1 sm:grid-cols-2 gap-3 shrink-0">
         <div class="bg-white rounded-xl p-3.5 border border-cream-300 flex items-center justify-between">
           <div>
-            <div class="text-xs text-navy-600 font-medium">Total Public Respondents</div>
-            <div id="stat-total" class="text-2xl font-bold text-navy-900">0</div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-navy-600 block">Total Respondents</span>
+            <span id="stat-total" class="text-2xl font-bold text-navy-900">0</span>
           </div>
-          <span class="w-10 h-10 rounded-xl bg-navy-900 text-cream-100 flex items-center justify-center">
+          <div class="w-10 h-10 rounded-xl bg-navy-900 text-cream-100 flex items-center justify-center">
             <i class="fa-solid fa-users"></i>
-          </span>
+          </div>
         </div>
+
         <div class="bg-white rounded-xl p-3.5 border border-cream-300 flex items-center justify-between">
           <div>
-            <div class="text-xs text-navy-600 font-medium">Sections Represented</div>
-            <div id="stat-sections" class="text-2xl font-bold text-navy-900">0</div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-navy-600 block">Sections Represented</span>
+            <span id="stat-sections" class="text-2xl font-bold text-navy-900">0</span>
           </div>
-          <span class="w-10 h-10 rounded-xl bg-cream-200 text-navy-900 flex items-center justify-center">
+          <div class="w-10 h-10 rounded-xl bg-cream-200 text-navy-900 flex items-center justify-center">
             <i class="fa-solid fa-layer-group"></i>
-          </span>
+          </div>
         </div>
       </div>
 
-      <!-- Toolbar: Search & Privacy Notice -->
+      <!-- Toolbar: Search, Section Filter & Privacy Notice -->
       <div class="px-5 sm:px-8 py-3.5 bg-white border-b border-cream-300 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shrink-0">
-        <!-- Search by Name or Section -->
+        <!-- Search by Name or Filter by Section -->
         <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
           <div class="relative flex-1 max-w-md">
             <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-navy-600/60 text-xs"></i>
-            <input type="text" id="search-participants" placeholder="Search name or section (e.g., 2-CON35)..."
+            <input type="text" id="search-participants" placeholder="Search participant name..."
                    class="w-full pl-8 pr-3 py-2 rounded-xl bg-cream-50 border border-cream-300 text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-800" />
+          </div>
+
+          <!-- Sections Filter Button / Dropdown -->
+          <div class="relative sm:w-48">
+            <i class="fa-solid fa-users-rectangle absolute left-3 top-1/2 -translate-y-1/2 text-navy-600/70 text-xs pointer-events-none"></i>
+            <select id="filter-section-select" aria-label="Filter by Section"
+                    class="w-full pl-8 pr-8 py-2 rounded-xl bg-cream-50 border border-cream-300 text-sm font-medium text-navy-900 focus:outline-none focus:ring-2 focus:ring-navy-800 appearance-none cursor-pointer">
+              <option value="ALL">All Sections</option>
+              <option value="1 - CON24">1 - CON24</option>
+              <option value="1 - CON25">1 - CON25</option>
+              <option value="1 - CON26">1 - CON26</option>
+              <option value="2 - CON33">2 - CON33</option>
+              <option value="2 - CON34">2 - CON34</option>
+              <option value="2 - CON35">2 - CON35</option>
+              <option value="3 - CON13">3 - CON13</option>
+              <option value="3 - CON24">3 - CON24</option>
+              <option value="4 - CON13">4 - CON13</option>
+            </select>
+            <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-navy-600/70 text-[10px] pointer-events-none"></i>
           </div>
         </div>
 
@@ -870,9 +924,36 @@ function doGet(e) {
       const statTotal = document.getElementById('stat-total');
       const statSections = document.getElementById('stat-sections');
       const searchInput = document.getElementById('search-participants');
+      const filterSectionSelect = document.getElementById('filter-section-select');
       const emptyRosterState = document.getElementById('empty-roster-state');
       const rosterTableWrapper = document.getElementById('roster-table-wrapper');
       const participantsTbody = document.getElementById('participants-tbody');
+
+      // Quick-select Section buttons in the RSVP form
+      const sectionSelectInput = document.getElementById('rsvp-section-input');
+      const sectionPills = document.querySelectorAll('.section-pill');
+
+      function syncSectionPills(selectedValue) {
+        sectionPills.forEach(btn => {
+          const isMatch = btn.dataset.section === selectedValue;
+          btn.classList.toggle('bg-navy-900', isMatch);
+          btn.classList.toggle('text-white', isMatch);
+          btn.classList.toggle('border-navy-900', isMatch);
+          btn.classList.toggle('bg-cream-100', !isMatch);
+          btn.classList.toggle('text-navy-800', !isMatch);
+        });
+      }
+
+      sectionPills.forEach(btn => {
+        btn.addEventListener('click', () => {
+          sectionSelectInput.value = btn.dataset.section;
+          syncSectionPills(btn.dataset.section);
+        });
+      });
+
+      sectionSelectInput.addEventListener('change', () => {
+        syncSectionPills(sectionSelectInput.value);
+      });
 
       /* ---------------------------------------------------------
          4. RENDER PUBLIC PARTICIPANTS (NAME & SECTION ONLY)
@@ -888,22 +969,25 @@ function doGet(e) {
 
       function updateUI() {
         const list = liveParticipants;
-        countBadge.textContent = list.length;
+        if (countBadge) countBadge.textContent = list.length;
 
         // Public Stats: Total Respondents & Distinct Sections
-        statTotal.textContent = list.length;
+        if (statTotal) statTotal.textContent = list.length;
         const uniqueSections = new Set(
           list.map(p => (p.section || '').trim().toUpperCase()).filter(Boolean)
         );
-        statSections.textContent = uniqueSections.size;
+        if (statSections) statSections.textContent = uniqueSections.size;
 
         // Filter & Search by Name or Section
         const query = (searchInput.value || '').trim().toLowerCase();
+        const selectedSectionFilter = (filterSectionSelect ? filterSectionSelect.value : 'ALL').toUpperCase();
         const filtered = list.filter(item => {
-          return (
+          const itemSection = (item.section || '').trim().toUpperCase();
+          const matchesSection = selectedSectionFilter === 'ALL' || itemSection === selectedSectionFilter;
+          const matchesQuery =
             (item.name || '').toLowerCase().includes(query) ||
-            (item.section || '').toLowerCase().includes(query)
-          );
+            itemSection.toLowerCase().includes(query);
+          return matchesSection && matchesQuery;
         });
 
         if (filtered.length === 0) {
@@ -1027,6 +1111,7 @@ function doGet(e) {
 
       submitAnotherBtn.addEventListener('click', () => {
         rsvpForm.reset();
+        syncSectionPills('');
         successPanel.classList.add('hidden');
         rsvpForm.classList.remove('hidden');
       });
@@ -1057,8 +1142,11 @@ function doGet(e) {
         }
       });
 
-      // Search listener
+      // Search & Section filter listeners
       searchInput.addEventListener('input', updateUI);
+      if (filterSectionSelect) {
+        filterSectionSelect.addEventListener('change', updateUI);
+      }
 
       // Start live cross-device polling immediately on page load
       startLivePolling();
